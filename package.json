@@ -7,13 +7,13 @@
   "author": "Click Ambassador (https://clickambassador.com)",
   "homepage": "https://clickambassador.com/developers",
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": { "node": ">=22" },
   "scripts": {
     "fetch": "node scripts/fetch.mjs",
     "render": "node scripts/render.mjs",
     "validate": "node scripts/validate.mjs",
     "diff": "node scripts/diff.mjs",
-    "test": "node --test test/"
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
     "@seriousme/openapi-schema-validator": "^2.4.1",
