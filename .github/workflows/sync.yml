@@ -74,7 +74,8 @@ jobs:
           if [ -f .snapshot/breaking.md ]; then echo "breaking=true" >> "$GITHUB_OUTPUT"; fi
       - name: Open an issue for breaking changes
         if: steps.snapshot.outputs.breaking == 'true'
-        run: gh issue create --title "BREAKING: API description changed in snapshot ${{ steps.snapshot.outputs.tag }}" --body-file .snapshot/breaking.md
+        run: |
+          gh issue create --title "BREAKING: API description changed in snapshot ${{ steps.snapshot.outputs.tag }}" --body-file .snapshot/breaking.md
       - name: Release the snapshot
         if: steps.snapshot.outputs.tag != ''
         # A tag pushed with the workflow's own token starts no workflow, so the release is started by hand.
