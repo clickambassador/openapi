@@ -1,0 +1,81 @@
+name: Sync
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+  actions: write
+concurrency:
+  group: sync
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Fetch the live documents
+        run: |
+          node scripts/fetch.mjs
+          node scripts/render.mjs
+      - name: Anything changed?
+        id: changed
+        run: |
+          if git diff --quiet -- openapi.json operations.json; then
+            echo "::notice::The live documents match the last snapshot."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Validate
+        id: validate
+        if: steps.changed.outputs.changed == 'true'
+        continue-on-error: true
+        run: node scripts/validate.mjs > validation.txt
+      - name: Report a document that fails validation (nothing is committed)
+        if: steps.validate.outcome == 'failure'
+        run: |
+          {
+            echo "The live API description no longer passes validation, so no snapshot was taken."
+            echo
+            echo '```'
+            grep -A 200 -E '^error ' validation.txt | head -150
+            echo '```'
+            echo
+            echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          } > body.md
+          title="The live API description fails validation"
+          number=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then gh issue comment "$number" --body-file body.md
+          else gh issue create --title "$title" --body-file body.md; fi
+          exit 1
+      - name: Commit and tag the snapshot
+        id: snapshot
+        if: steps.changed.outputs.changed == 'true'
+        run: |
+          node scripts/snapshot.mjs
+          tag=$(cat .snapshot/tag)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add openapi.json openapi.yaml operations.json CHANGELOG.md
+          git commit -F .snapshot/commit-message.txt
+          git tag "$tag"
+          git push origin HEAD "$tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if [ -f .snapshot/breaking.md ]; then echo "breaking=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Open an issue for breaking changes
+        if: steps.snapshot.outputs.breaking == 'true'
+        run: gh issue create --title "BREAKING: API description changed in snapshot ${{ steps.snapshot.outputs.tag }}" --body-file .snapshot/breaking.md
+      - name: Release the snapshot
+        if: steps.snapshot.outputs.tag != ''
+        # A tag pushed with the workflow's own token starts no workflow, so the release is started by hand.
+        run: gh workflow run release.yml -f tag="${{ steps.snapshot.outputs.tag }}"

@@ -1,0 +1,47 @@
+name: Release
+on:
+  push:
+    tags: ["20*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Snapshot tag to release (for example 2026-12-12)
+        required: true
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/validate.mjs
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            openapi.json
+            openapi.yaml
+            operations.json
+      - name: Release notes from CHANGELOG.md
+        run: |
+          awk -v tag="$TAG" '/^## /{on = ($2 == tag)} on && !/^## /' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "Snapshot $TAG of the Click Ambassador API description." > notes.md
+      - name: Publish the GitHub Release
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" openapi.json openapi.yaml operations.json --clobber
+          else
+            gh release create "$TAG" openapi.json openapi.yaml operations.json --title "Snapshot $TAG" --notes-file notes.md --verify-tag
+          fi

@@ -1,0 +1,6 @@
+node_modules/
+.snapshot/
+validation.txt
+body.md
+notes.md
+.DS_Store

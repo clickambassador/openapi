@@ -1,0 +1,17 @@
+{
+  "note": "Errors in the live document that are already reported to the API owners. validate.mjs prints them without failing; anything not listed here fails. Remove an entry when the source is fixed.",
+  "issues": [
+    "untyped campaigns.create body.eligibility{}",
+    "untyped campaigns.create body.config{}",
+    "untyped campaigns.create body.brief{}",
+    "untyped campaigns.update body.eligibility{}",
+    "untyped campaigns.update body.config{}",
+    "untyped campaigns.update body.brief{}",
+    "untyped Campaign.eligibility{}",
+    "untyped Campaign.config{}",
+    "untyped Campaign.brief{}",
+    "untyped Campaign.presentation{}",
+    "untyped Participation.compensationOverride(anyOf 0){}",
+    "untyped CreatorParticipation.compensationOverride"
+  ]
+}
