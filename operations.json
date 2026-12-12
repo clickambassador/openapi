@@ -539,7 +539,7 @@
         "mutates": true,
         "idempotent": true,
         "destructive": false,
-        "moneyMovement": false
+        "moneyMovement": true
       },
       "dryRun": false,
       "public": false
@@ -658,7 +658,7 @@
         "mutates": true,
         "idempotent": false,
         "destructive": false,
-        "moneyMovement": false
+        "moneyMovement": true
       },
       "dryRun": false,
       "public": false
@@ -692,7 +692,7 @@
         "mutates": true,
         "idempotent": false,
         "destructive": false,
-        "moneyMovement": false
+        "moneyMovement": true
       },
       "dryRun": false,
       "public": false
@@ -726,7 +726,7 @@
         "mutates": true,
         "idempotent": true,
         "destructive": false,
-        "moneyMovement": false
+        "moneyMovement": true
       },
       "dryRun": false,
       "public": false
@@ -2817,7 +2817,7 @@
         "mutates": true,
         "idempotent": true,
         "destructive": false,
-        "moneyMovement": false
+        "moneyMovement": true
       },
       "dryRun": false,
       "public": false

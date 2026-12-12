@@ -2321,16 +2321,19 @@ paths:
       security:
         - apiToken:
             - participations:write
+            - money:write
         - organizationApiKey:
             - participations:write
+            - money:write
       x-ca-audience: business
       x-ca-scopes:
         - participations:write
+        - money:write
       x-ca-flags:
         mutates: true
         idempotent: true
         destructive: false
-        moneyMovement: false
+        moneyMovement: true
       x-ca-dry-run: false
       parameters:
         - name: id
@@ -2983,23 +2986,26 @@ paths:
     post:
       operationId: publications.review
       summary: Approve, reject, flag or send back a publication
-      description: Decides on a submitted clip. `approve` verifies it, so its views earn from the campaign budget; `reject` ends it; `request_changes` sends it back to the creator; `flag` raises it for a fraud check. Every decision except `approve` needs a note the creator can read.
+      description: Decides on a submitted clip. `approve` verifies it, so its views earn from the campaign budget; `reject` ends it; `request_changes` sends it back to the creator; `flag` raises it for a fraud check. Every decision except `approve` needs a note the creator can read. What an approval credits at once counts against the token's daily cap; passing it undoes the call.
       tags:
         - business
         - publications
       security:
         - apiToken:
             - publications:write
+            - money:write
         - organizationApiKey:
             - publications:write
+            - money:write
       x-ca-audience: business
       x-ca-scopes:
         - publications:write
+        - money:write
       x-ca-flags:
         mutates: true
         idempotent: false
         destructive: false
-        moneyMovement: false
+        moneyMovement: true
       x-ca-dry-run: false
       parameters:
         - name: id
@@ -3109,23 +3115,26 @@ paths:
     post:
       operationId: publications.metrics.record
       summary: Record a publication's view count by hand
-      description: "For a clip whose platform cannot be synced: stores the view count a reviewer read off the post as a manual snapshot and settles the clip, so views above what was already paid earn from the campaign budget at the campaign's rate. Returns what was credited now and the clip's total."
+      description: "For a clip whose platform cannot be synced: stores the view count a reviewer read off the post as a manual snapshot and settles the clip, so views above what was already paid earn from the campaign budget at the campaign's rate. Returns what was credited now and the clip's total. What is credited counts against the token's daily cap; passing it undoes the call."
       tags:
         - business
         - publications
       security:
         - apiToken:
             - publications:write
+            - money:write
         - organizationApiKey:
             - publications:write
+            - money:write
       x-ca-audience: business
       x-ca-scopes:
         - publications:write
+        - money:write
       x-ca-flags:
         mutates: true
         idempotent: false
         destructive: false
-        moneyMovement: false
+        moneyMovement: true
       x-ca-dry-run: false
       parameters:
         - name: id
@@ -3309,24 +3318,27 @@ paths:
     post:
       operationId: conversions.report
       summary: Report a customer event for attribution
-      description: "Report a customer event (lead, signup, purchase, renewal, refund). Name the creator once per customer with creatorCode or clickId; later events need only externalCustomerId. The bearer is an organization token or key, or the campaign's conversion secret (cas_...), which is how a program on another platform reports. The answer is { data: { attributed } }; false means no creator referred the customer. An attributed event creates the creator's commission, charged to the campaign; repeating an eventId changes nothing."
+      description: "Report a customer event (lead, signup, purchase, renewal, refund). Name the creator once per customer with creatorCode or clickId; later events need only externalCustomerId. The bearer is an organization token or key, or the campaign's conversion secret (cas_...), which is how a program on another platform reports. The answer is { data: { attributed } }; false means no creator referred the customer. An attributed event creates the creator's commission, charged to the campaign; repeating an eventId changes nothing. With a token or key the commission counts against its daily cap, and passing it undoes the call."
       tags:
         - business
         - conversions
       security:
         - apiToken:
             - conversions:write
+            - money:write
         - organizationApiKey:
             - conversions:write
+            - money:write
         - conversionSecret: []
       x-ca-audience: business
       x-ca-scopes:
         - conversions:write
+        - money:write
       x-ca-flags:
         mutates: true
         idempotent: true
         destructive: false
-        moneyMovement: false
+        moneyMovement: true
       x-ca-dry-run: false
       parameters:
         - $ref: "#/components/parameters/IdempotencyKey"
@@ -5587,7 +5599,7 @@ paths:
     post:
       operationId: rules.create
       summary: Add an automation rule to a campaign
-      description: "Adds a rule that runs from now on. `auto_approve` accepts applicants as they apply, with the creating member's permissions. `view_milestone` pays `bonusCents` from the campaign budget each time a verified publication reaches `views`, once per publication: that is a standing commitment of money. The other triggers only notify. View-based triggers are for clipping campaigns."
+      description: "Adds a rule that runs from now on. `auto_approve` accepts applicants as they apply, with the creating member's permissions. `view_milestone` pays `bonusCents` from the campaign budget each time a verified publication reaches `views`, once per publication: that is a standing commitment of money, so creating or changing such a rule needs the scope `money:write` and `bonusCents` within the token's daily cap. The other triggers only notify. View-based triggers are for clipping campaigns."
       tags:
         - business
         - rules
@@ -11771,14 +11783,16 @@ paths:
       security:
         - apiToken:
             - payouts:write
+            - money:write
       x-ca-audience: creator
       x-ca-scopes:
         - payouts:write
+        - money:write
       x-ca-flags:
         mutates: true
         idempotent: true
         destructive: false
-        moneyMovement: false
+        moneyMovement: true
       x-ca-dry-run: false
       parameters:
         - $ref: "#/components/parameters/IdempotencyKey"
@@ -21756,6 +21770,11 @@ components:
           type:
             - string
             - "null"
+        orgId:
+          anyOf:
+            - type: string
+              format: uuid
+            - type: "null"
         readAt:
           anyOf:
             - type: string
@@ -21770,6 +21789,7 @@ components:
         - title
         - body
         - href
+        - orgId
         - readAt
         - createdAt
       additionalProperties: false
