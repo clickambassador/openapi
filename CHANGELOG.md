@@ -7,6 +7,93 @@ tightened, an output field removed, renamed, retyped or made nullable.
 
 <!-- snapshots -->
 
+## 2026-12-13.3 (breaking)
+
+3 operation(s) added, 0 removed, 34 changed.
+
+### Breaking
+
+- `invitations.create`: new required input `body.target(handles)`
+
+### Added
+
+- `organization.ai_key.set`: new operation (PUT /api/v1/organization/ai-key, business)
+- `organization.ai_key.remove`: new operation (DELETE /api/v1/organization/ai-key, business)
+- `creator.publications.ad_code.set`: new operation (PUT /api/v1/creator/publications/{id}/ad-code, creator)
+- `campaigns.create`: input `body.config(object).rights` added (optional)
+- `campaigns.update`: input `body.config(object).rights` added (optional)
+- `invitations.list`: output `200.data[].platform` added
+- `invitations.list`: output `200.data[].handle` added
+- `invitations.create`: output `201.data[].platform` added
+- `invitations.create`: output `201.data[].handle` added
+- `invitations.revoke`: output `200.data.platform` added
+- `invitations.revoke`: output `200.data.handle` added
+- `invitations.resend`: output `200.data.platform` added
+- `invitations.resend`: output `200.data.handle` added
+- `drafts.list`: output `200.data[].postMatch.frames` added
+- `drafts.get`: output `200.data.postMatch.frames` added
+- `drafts.approve`: output `200.data.postMatch.frames` added
+- `drafts.request_changes`: output `200.data.postMatch.frames` added
+- `drafts.reject`: output `200.data.postMatch.frames` added
+- `publications.list`: input `query.creatorId` added (optional)
+- `publications.list`: input `query.angle` added (optional)
+- `publications.list`: output `200.data[].angle` added
+- `publications.list`: output `200.data[].adCode` added
+- `publications.list`: output `200.data[].adCodeAt` added
+- `publications.list`: output `200.data[].duplicateOfId` added
+- `publications.list`: output `200.data[].currency` added
+- `publications.list`: output `200.data[].downloadUrl` added
+- `publications.list`: output `200.data[].rights` added
+- `publications.review`: output `200.data.angle` added
+- `publications.review`: output `200.data.adCode` added
+- `publications.review`: output `200.data.adCodeAt` added
+- `publications.review`: output `200.data.duplicateOfId` added
+- `publications.get`: output `200.data.angle` added
+- `publications.get`: output `200.data.adCode` added
+- `publications.get`: output `200.data.adCodeAt` added
+- `publications.get`: output `200.data.duplicateOfId` added
+- `creators.search`: output `200.data[].audience.verified` added
+- `sandbox.drafts.submit`: output `201.data.postMatch.frames` added
+- `sandbox.publications.submit`: output `201.data.angle` added
+- `sandbox.publications.submit`: output `201.data.adCode` added
+- `sandbox.publications.submit`: output `201.data.adCodeAt` added
+- `sandbox.publications.submit`: output `201.data.duplicateOfId` added
+- `sandbox.publications.set_views`: output `200.data.angle` added
+- `sandbox.publications.set_views`: output `200.data.adCode` added
+- `sandbox.publications.set_views`: output `200.data.adCodeAt` added
+- `sandbox.publications.set_views`: output `200.data.duplicateOfId` added
+- `organization.get`: output `200.data.aiKeySet` added
+- `organization.update`: output `200.data.aiKeySet` added
+- `organization.page.update`: output `200.data.aiKeySet` added
+- `profile.get`: output `200.data.audience.verified` added
+- `profile.update`: output `200.data.audience.verified` added
+- `creator.campaigns.get`: output `200.data.terms(clipping).rights` added
+- `creator.drafts.list`: output `200.data[].postMatch.frames` added
+- `creator.drafts.submit`: output `201.data.postMatch.frames` added
+- `creator.drafts.get`: output `200.data.postMatch.frames` added
+- `creator.drafts.revise`: output `200.data.postMatch.frames` added
+- `creator.publications.list`: output `200.data[].angle` added
+- `creator.publications.list`: output `200.data[].adCode` added
+- `creator.publications.list`: output `200.data[].adCodeAt` added
+- `creator.publications.list`: output `200.data[].duplicateOfId` added
+- `creator.publications.list`: output `200.data[].rights` added
+- `creator.publications.submit`: input `body.angle` added (optional)
+- `creator.publications.submit`: output `201.data.angle` added
+- `creator.publications.submit`: output `201.data.adCode` added
+- `creator.publications.submit`: output `201.data.adCodeAt` added
+- `creator.publications.submit`: output `201.data.duplicateOfId` added
+- `creator.publications.get`: output `200.data.angle` added
+- `creator.publications.get`: output `200.data.adCode` added
+- `creator.publications.get`: output `200.data.adCodeAt` added
+- `creator.publications.get`: output `200.data.duplicateOfId` added
+- `creator.publications.get`: output `200.data.rights` added
+- `creator.publications.update`: output `200.data.angle` added
+- `creator.publications.update`: output `200.data.adCode` added
+- `creator.publications.update`: output `200.data.adCodeAt` added
+- `creator.publications.update`: output `200.data.duplicateOfId` added
+- `public.campaigns.get`: output `200.data.terms(clipping).rights` added
+- `public.creators.get`: output `200.data.audience.verified` added
+
 ## 2026-12-13.2 (breaking)
 
 26 operation(s) added, 0 removed, 39 changed.

@@ -863,6 +863,23 @@ paths:
                           type: string
                           format: uuid
                           pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                        rights:
+                          description: "What the business may do with the clips beyond the creator's own post. Creators see it before they join; joining accepts it. Absent: nothing beyond the post itself"
+                          type: object
+                          properties:
+                            organicRepost:
+                              default: false
+                              description: The business may repost the clip on its own channels, crediting the creator
+                              type: boolean
+                            paidAds:
+                              default: false
+                              description: "The business may run the clip as a paid ad. The creator is then asked for an ad code for each verified clip (a TikTok Spark Ads code, a Meta partnership ad code): creator.publications.ad_code.set"
+                              type: boolean
+                            durationDays:
+                              description: "How long the rights last, counted from the day the clip is submitted; absent: for as long as the clip is online"
+                              type: integer
+                              minimum: 1
+                              maximum: 3650
                         keepUpDays:
                           description: A clip must stay online this many days after it is submitted; one taken down sooner loses what it earned. Keep holdDays at least as long, so the earnings are still on hold then
                           type: integer
@@ -941,6 +958,10 @@ paths:
                           viewWindowDays: 30
                           keepUpDays: 7
                           holdDays: 7
+                          rights:
+                            organicRepost: true
+                            paidAds: true
+                            durationDays: 180
                           funding:
                             mode: rolling
                             minFloatCents: 50000
@@ -1774,6 +1795,23 @@ paths:
                           type: string
                           format: uuid
                           pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+                        rights:
+                          description: "What the business may do with the clips beyond the creator's own post. Creators see it before they join; joining accepts it. Absent: nothing beyond the post itself"
+                          type: object
+                          properties:
+                            organicRepost:
+                              default: false
+                              description: The business may repost the clip on its own channels, crediting the creator
+                              type: boolean
+                            paidAds:
+                              default: false
+                              description: "The business may run the clip as a paid ad. The creator is then asked for an ad code for each verified clip (a TikTok Spark Ads code, a Meta partnership ad code): creator.publications.ad_code.set"
+                              type: boolean
+                            durationDays:
+                              description: "How long the rights last, counted from the day the clip is submitted; absent: for as long as the clip is online"
+                              type: integer
+                              minimum: 1
+                              maximum: 3650
                         keepUpDays:
                           description: A clip must stay online this many days after it is submitted; one taken down sooner loses what it earned. Keep holdDays at least as long, so the earnings are still on hold then
                           type: integer
@@ -1852,6 +1890,10 @@ paths:
                           viewWindowDays: 30
                           keepUpDays: 7
                           holdDays: 7
+                          rights:
+                            organicRepost: true
+                            paidAds: true
+                            durationDays: 180
                           funding:
                             mode: rolling
                             minFloatCents: 50000
@@ -4081,7 +4123,7 @@ paths:
     get:
       operationId: invitations.list
       summary: List a campaign's invitations
-      description: "Invitations sent for one campaign: to creators, to email addresses, and open links, with their status. `token` is the secret part of the invitation link. Reads only."
+      description: "Invitations sent for one campaign: to creators, to email addresses, to social handles (`platform` and `handle`), and open links, with their status. `token` is the secret part of the invitation link (https://clickambassador.com/invite/{token}). Reads only."
       tags:
         - business
         - invitations
@@ -4261,6 +4303,38 @@ paths:
                         - kind
                         - campaignId
                       description: "The active and completed creators of another campaign, best first: invite a clipping campaign's top clippers into a referral program"
+                    - type: object
+                      properties:
+                        kind:
+                          type: string
+                          const: handles
+                        handles:
+                          minItems: 1
+                          maxItems: 200
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              platform:
+                                type: string
+                                enum:
+                                  - tiktok
+                                  - instagram
+                                  - youtube
+                                  - facebook
+                                  - x
+                              handle:
+                                type: string
+                                minLength: 1
+                                maxLength: 300
+                                description: "@handle, handle or the profile's address"
+                            required:
+                              - platform
+                              - handle
+                      required:
+                        - kind
+                        - handles
+                      description: "People you know only by a social account. An account already verified here is invited as its creator. Every other handle gets its own invitation with a `token`: send the link yourself (no platform lets us message an account for you). Whoever signs up and verifies that account lands in the campaign, with or without opening the link"
                     - type: object
                       properties:
                         kind:
@@ -5001,6 +5075,20 @@ paths:
               - youtube
               - facebook
               - x
+        - name: creatorId
+          in: query
+          required: false
+          schema:
+            description: "Library only: one creator's clips"
+            type: string
+            format: uuid
+        - name: angle
+          in: query
+          required: false
+          schema:
+            description: "Library only: clips that take this one of the brief's angles"
+            type: string
+            maxLength: 120
         - name: minViews
           in: query
           required: false
@@ -5113,7 +5201,125 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: "#/components/schemas/Publication"
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      participationId:
+                        type: string
+                        format: uuid
+                      campaignId:
+                        type: string
+                        format: uuid
+                      creatorId:
+                        type: string
+                        format: uuid
+                      socialAccountId:
+                        anyOf:
+                          - type: string
+                            format: uuid
+                          - type: "null"
+                      platform:
+                        type: string
+                        enum:
+                          - tiktok
+                          - instagram
+                          - youtube
+                          - facebook
+                          - x
+                      url:
+                        type: string
+                      normalizedUrl:
+                        type: string
+                      description:
+                        type:
+                          - string
+                          - "null"
+                      evidenceUrl:
+                        type:
+                          - string
+                          - "null"
+                      status:
+                        type: string
+                        enum:
+                          - submitted
+                          - pending_verification
+                          - verified
+                          - rejected
+                          - restricted
+                          - removed
+                          - unavailable
+                      reviewNote:
+                        type:
+                          - string
+                          - "null"
+                      views:
+                        type: integer
+                      settledCents:
+                        type: integer
+                      submittedAt:
+                        type: string
+                        format: date-time
+                      verifiedAt:
+                        anyOf:
+                          - type: string
+                            format: date-time
+                          - type: "null"
+                      lastSyncedAt:
+                        anyOf:
+                          - type: string
+                            format: date-time
+                          - type: "null"
+                      syncError:
+                        type:
+                          - string
+                          - "null"
+                      angle:
+                        description: Which of the brief's angles the clip takes, when the creator said
+                        type:
+                          - string
+                          - "null"
+                      adCode:
+                        description: The creator's authorization to run the clip as a paid ad (a TikTok Spark Ads code, a Meta partnership ad code), in a campaign whose `config.rights.paidAds` is on
+                        type:
+                          - string
+                          - "null"
+                      adCodeAt:
+                        anyOf:
+                          - type: string
+                            format: date-time
+                          - type: "null"
+                      duplicateOfId:
+                        anyOf:
+                          - type: string
+                            format: uuid
+                          - type: "null"
+                        description: The earlier publication this is the same video as (by the same creator on another account, or by another creator in the campaign). The first post of a video counts; a later one waits in `pending_verification` with a `duplicate_clip` fraud alert until a reviewer decides. Detected where the platform publishes pictures of the video (YouTube)
+                    required:
+                      - id
+                      - participationId
+                      - campaignId
+                      - creatorId
+                      - socialAccountId
+                      - platform
+                      - url
+                      - normalizedUrl
+                      - description
+                      - evidenceUrl
+                      - status
+                      - reviewNote
+                      - views
+                      - settledCents
+                      - submittedAt
+                      - verifiedAt
+                      - lastSyncedAt
+                      - syncError
+                      - angle
+                      - adCode
+                      - adCodeAt
+                      - duplicateOfId
+                    additionalProperties: false
                 required:
                   - data
                 additionalProperties: false
@@ -8906,7 +9112,125 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: "#/components/schemas/Publication"
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      participationId:
+                        type: string
+                        format: uuid
+                      campaignId:
+                        type: string
+                        format: uuid
+                      creatorId:
+                        type: string
+                        format: uuid
+                      socialAccountId:
+                        anyOf:
+                          - type: string
+                            format: uuid
+                          - type: "null"
+                      platform:
+                        type: string
+                        enum:
+                          - tiktok
+                          - instagram
+                          - youtube
+                          - facebook
+                          - x
+                      url:
+                        type: string
+                      normalizedUrl:
+                        type: string
+                      description:
+                        type:
+                          - string
+                          - "null"
+                      evidenceUrl:
+                        type:
+                          - string
+                          - "null"
+                      status:
+                        type: string
+                        enum:
+                          - submitted
+                          - pending_verification
+                          - verified
+                          - rejected
+                          - restricted
+                          - removed
+                          - unavailable
+                      reviewNote:
+                        type:
+                          - string
+                          - "null"
+                      views:
+                        type: integer
+                      settledCents:
+                        type: integer
+                      submittedAt:
+                        type: string
+                        format: date-time
+                      verifiedAt:
+                        anyOf:
+                          - type: string
+                            format: date-time
+                          - type: "null"
+                      lastSyncedAt:
+                        anyOf:
+                          - type: string
+                            format: date-time
+                          - type: "null"
+                      syncError:
+                        type:
+                          - string
+                          - "null"
+                      angle:
+                        description: Which of the brief's angles the clip takes, when the creator said
+                        type:
+                          - string
+                          - "null"
+                      adCode:
+                        description: The creator's authorization to run the clip as a paid ad (a TikTok Spark Ads code, a Meta partnership ad code), in a campaign whose `config.rights.paidAds` is on
+                        type:
+                          - string
+                          - "null"
+                      adCodeAt:
+                        anyOf:
+                          - type: string
+                            format: date-time
+                          - type: "null"
+                      duplicateOfId:
+                        anyOf:
+                          - type: string
+                            format: uuid
+                          - type: "null"
+                        description: The earlier publication this is the same video as (by the same creator on another account, or by another creator in the campaign). The first post of a video counts; a later one waits in `pending_verification` with a `duplicate_clip` fraud alert until a reviewer decides. Detected where the platform publishes pictures of the video (YouTube)
+                    required:
+                      - id
+                      - participationId
+                      - campaignId
+                      - creatorId
+                      - socialAccountId
+                      - platform
+                      - url
+                      - normalizedUrl
+                      - description
+                      - evidenceUrl
+                      - status
+                      - reviewNote
+                      - views
+                      - settledCents
+                      - submittedAt
+                      - verifiedAt
+                      - lastSyncedAt
+                      - syncError
+                      - angle
+                      - adCode
+                      - adCodeAt
+                      - duplicateOfId
+                    additionalProperties: false
                 required:
                   - data
                 additionalProperties: false
@@ -8974,7 +9298,125 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: "#/components/schemas/Publication"
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      participationId:
+                        type: string
+                        format: uuid
+                      campaignId:
+                        type: string
+                        format: uuid
+                      creatorId:
+                        type: string
+                        format: uuid
+                      socialAccountId:
+                        anyOf:
+                          - type: string
+                            format: uuid
+                          - type: "null"
+                      platform:
+                        type: string
+                        enum:
+                          - tiktok
+                          - instagram
+                          - youtube
+                          - facebook
+                          - x
+                      url:
+                        type: string
+                      normalizedUrl:
+                        type: string
+                      description:
+                        type:
+                          - string
+                          - "null"
+                      evidenceUrl:
+                        type:
+                          - string
+                          - "null"
+                      status:
+                        type: string
+                        enum:
+                          - submitted
+                          - pending_verification
+                          - verified
+                          - rejected
+                          - restricted
+                          - removed
+                          - unavailable
+                      reviewNote:
+                        type:
+                          - string
+                          - "null"
+                      views:
+                        type: integer
+                      settledCents:
+                        type: integer
+                      submittedAt:
+                        type: string
+                        format: date-time
+                      verifiedAt:
+                        anyOf:
+                          - type: string
+                            format: date-time
+                          - type: "null"
+                      lastSyncedAt:
+                        anyOf:
+                          - type: string
+                            format: date-time
+                          - type: "null"
+                      syncError:
+                        type:
+                          - string
+                          - "null"
+                      angle:
+                        description: Which of the brief's angles the clip takes, when the creator said
+                        type:
+                          - string
+                          - "null"
+                      adCode:
+                        description: The creator's authorization to run the clip as a paid ad (a TikTok Spark Ads code, a Meta partnership ad code), in a campaign whose `config.rights.paidAds` is on
+                        type:
+                          - string
+                          - "null"
+                      adCodeAt:
+                        anyOf:
+                          - type: string
+                            format: date-time
+                          - type: "null"
+                      duplicateOfId:
+                        anyOf:
+                          - type: string
+                            format: uuid
+                          - type: "null"
+                        description: The earlier publication this is the same video as (by the same creator on another account, or by another creator in the campaign). The first post of a video counts; a later one waits in `pending_verification` with a `duplicate_clip` fraud alert until a reviewer decides. Detected where the platform publishes pictures of the video (YouTube)
+                    required:
+                      - id
+                      - participationId
+                      - campaignId
+                      - creatorId
+                      - socialAccountId
+                      - platform
+                      - url
+                      - normalizedUrl
+                      - description
+                      - evidenceUrl
+                      - status
+                      - reviewNote
+                      - views
+                      - settledCents
+                      - submittedAt
+                      - verifiedAt
+                      - lastSyncedAt
+                      - syncError
+                      - angle
+                      - adCode
+                      - adCodeAt
+                      - duplicateOfId
+                    additionalProperties: false
                 required:
                   - data
                 additionalProperties: false
@@ -11393,6 +11835,129 @@ paths:
                 properties:
                   data:
                     $ref: "#/components/schemas/CampaignDefaults"
+                required:
+                  - data
+                additionalProperties: false
+        "429":
+          $ref: "#/components/responses/Error"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/organization/ai-key:
+    put:
+      operationId: organization.ai_key.set
+      summary: Save the organization's own Anthropic API key
+      description: "AI features run on the organization's own Anthropic key, never on one of ours: with a key saved, a creator's draft is also read for prohibited claims made in other words, and Anthropic bills the key's owner for those few calls. Without a key the drafts are still checked word for word. The key is checked with Anthropic first (a wrong one is refused with `invalid`), stored encrypted, replaces any earlier key and is never returned: organization.get only says `aiKeySet`. Needs a member who manages the organization."
+      tags:
+        - business
+        - organization
+      security:
+        - apiToken:
+            - organization:write
+        - organizationApiKey:
+            - organization:write
+      x-ca-audience: business
+      x-ca-scopes:
+        - organization:write
+      x-ca-flags:
+        mutates: true
+        idempotent: true
+        destructive: false
+        moneyMovement: false
+      x-ca-dry-run: false
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                apiKey:
+                  type: string
+                  minLength: 1
+                  maxLength: 400
+                  description: An Anthropic API key (sk-ant-...), from console.anthropic.com
+              required:
+                - apiKey
+              examples:
+                - apiKey: sk-ant-api03-your-key
+      responses:
+        "200":
+          description: Success
+          headers:
+            RateLimit-Limit:
+              $ref: "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              $ref: "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              $ref: "#/components/headers/RateLimit-Reset"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      configured:
+                        type: boolean
+                    required:
+                      - configured
+                    additionalProperties: false
+                required:
+                  - data
+                additionalProperties: false
+        "429":
+          $ref: "#/components/responses/Error"
+        default:
+          $ref: "#/components/responses/Error"
+    delete:
+      operationId: organization.ai_key.remove
+      summary: Remove the organization's Anthropic API key
+      description: Deletes the stored key. From then on drafts are checked for prohibited claims word for word only, and nothing more is billed to the key. Checks already made stay on their drafts.
+      tags:
+        - business
+        - organization
+      security:
+        - apiToken:
+            - organization:write
+        - organizationApiKey:
+            - organization:write
+      x-ca-audience: business
+      x-ca-scopes:
+        - organization:write
+      x-ca-flags:
+        mutates: true
+        idempotent: true
+        destructive: true
+        moneyMovement: false
+      x-ca-dry-run: false
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "200":
+          description: Success
+          headers:
+            RateLimit-Limit:
+              $ref: "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              $ref: "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              $ref: "#/components/headers/RateLimit-Reset"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      configured:
+                        type: boolean
+                    required:
+                      - configured
+                    additionalProperties: false
                 required:
                   - data
                 additionalProperties: false
@@ -14740,6 +15305,11 @@ paths:
                   description: A link that supports the submission, such as an analytics screenshot
                   type: string
                   format: uri
+                angle:
+                  description: Which of the brief's `angles` the clip takes; must be one of them when the brief lists any
+                  type: string
+                  minLength: 1
+                  maxLength: 120
                 draftId:
                   description: The approved draft this clip was made from. Required when the campaign approves every publication first, or the creator's first one (422 says so)
                   type: string
@@ -14764,7 +15334,124 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: "#/components/schemas/CreatorPublicationRow"
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      participationId:
+                        type: string
+                        format: uuid
+                      campaignId:
+                        type: string
+                        format: uuid
+                      creatorId:
+                        type: string
+                        format: uuid
+                      socialAccountId:
+                        anyOf:
+                          - type: string
+                            format: uuid
+                          - type: "null"
+                      platform:
+                        type: string
+                        enum:
+                          - tiktok
+                          - instagram
+                          - youtube
+                          - facebook
+                          - x
+                      url:
+                        type: string
+                      normalizedUrl:
+                        type: string
+                      description:
+                        type:
+                          - string
+                          - "null"
+                      evidenceUrl:
+                        type:
+                          - string
+                          - "null"
+                      status:
+                        type: string
+                        enum:
+                          - submitted
+                          - pending_verification
+                          - verified
+                          - rejected
+                          - restricted
+                          - removed
+                          - unavailable
+                      reviewNote:
+                        type:
+                          - string
+                          - "null"
+                      views:
+                        type: integer
+                      settledCents:
+                        type: integer
+                        description: Gross amount this publication has put into the earnings ledger so far
+                      submittedAt:
+                        type: string
+                        format: date-time
+                      verifiedAt:
+                        anyOf:
+                          - type: string
+                            format: date-time
+                          - type: "null"
+                      lastSyncedAt:
+                        anyOf:
+                          - type: string
+                            format: date-time
+                          - type: "null"
+                      syncError:
+                        type:
+                          - string
+                          - "null"
+                      angle:
+                        type:
+                          - string
+                          - "null"
+                      adCode:
+                        type:
+                          - string
+                          - "null"
+                      adCodeAt:
+                        anyOf:
+                          - type: string
+                            format: date-time
+                          - type: "null"
+                      duplicateOfId:
+                        anyOf:
+                          - type: string
+                            format: uuid
+                          - type: "null"
+                        description: "Set when this is the same video as an earlier publication: it then waits for the brand's review and earns nothing meanwhile"
+                    required:
+                      - id
+                      - participationId
+                      - campaignId
+                      - creatorId
+                      - socialAccountId
+                      - platform
+                      - url
+                      - normalizedUrl
+                      - description
+                      - evidenceUrl
+                      - status
+                      - reviewNote
+                      - views
+                      - settledCents
+                      - submittedAt
+                      - verifiedAt
+                      - lastSyncedAt
+                      - syncError
+                      - angle
+                      - adCode
+                      - adCodeAt
+                      - duplicateOfId
+                    additionalProperties: false
                 required:
                   - data
                 additionalProperties: false
@@ -14877,7 +15564,310 @@ paths:
                 type: object
                 properties:
                   data:
-                    $ref: "#/components/schemas/CreatorPublicationRow"
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      participationId:
+                        type: string
+                        format: uuid
+                      campaignId:
+                        type: string
+                        format: uuid
+                      creatorId:
+                        type: string
+                        format: uuid
+                      socialAccountId:
+                        anyOf:
+                          - type: string
+                            format: uuid
+                          - type: "null"
+                      platform:
+                        type: string
+                        enum:
+                          - tiktok
+                          - instagram
+                          - youtube
+                          - facebook
+                          - x
+                      url:
+                        type: string
+                      normalizedUrl:
+                        type: string
+                      description:
+                        type:
+                          - string
+                          - "null"
+                      evidenceUrl:
+                        type:
+                          - string
+                          - "null"
+                      status:
+                        type: string
+                        enum:
+                          - submitted
+                          - pending_verification
+                          - verified
+                          - rejected
+                          - restricted
+                          - removed
+                          - unavailable
+                      reviewNote:
+                        type:
+                          - string
+                          - "null"
+                      views:
+                        type: integer
+                      settledCents:
+                        type: integer
+                        description: Gross amount this publication has put into the earnings ledger so far
+                      submittedAt:
+                        type: string
+                        format: date-time
+                      verifiedAt:
+                        anyOf:
+                          - type: string
+                            format: date-time
+                          - type: "null"
+                      lastSyncedAt:
+                        anyOf:
+                          - type: string
+                            format: date-time
+                          - type: "null"
+                      syncError:
+                        type:
+                          - string
+                          - "null"
+                      angle:
+                        type:
+                          - string
+                          - "null"
+                      adCode:
+                        type:
+                          - string
+                          - "null"
+                      adCodeAt:
+                        anyOf:
+                          - type: string
+                            format: date-time
+                          - type: "null"
+                      duplicateOfId:
+                        anyOf:
+                          - type: string
+                            format: uuid
+                          - type: "null"
+                        description: "Set when this is the same video as an earlier publication: it then waits for the brand's review and earns nothing meanwhile"
+                    required:
+                      - id
+                      - participationId
+                      - campaignId
+                      - creatorId
+                      - socialAccountId
+                      - platform
+                      - url
+                      - normalizedUrl
+                      - description
+                      - evidenceUrl
+                      - status
+                      - reviewNote
+                      - views
+                      - settledCents
+                      - submittedAt
+                      - verifiedAt
+                      - lastSyncedAt
+                      - syncError
+                      - angle
+                      - adCode
+                      - adCodeAt
+                      - duplicateOfId
+                    additionalProperties: false
+                required:
+                  - data
+                additionalProperties: false
+        "429":
+          $ref: "#/components/responses/Error"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/creator/publications/{id}/ad-code:
+    put:
+      operationId: creator.publications.ad_code.set
+      summary: Give the brand the ad code of a clip, or withdraw it
+      description: "In a campaign whose rights include paid ads (`rights.paidAds` on the publication), the brand needs the creator's authorization to run each clip as an ad: on TikTok the Spark Ads code (the clip's Ad settings, Generate code), on Instagram and Facebook the partnership ad code. Send it as `code`; send null to withdraw it. The brand reads it on the publication. Refused (422) where the campaign does not run ads. Moves no money."
+      tags:
+        - creator
+        - publications
+      security:
+        - apiToken:
+            - content:write
+      x-ca-audience: creator
+      x-ca-scopes:
+        - content:write
+      x-ca-flags:
+        mutates: true
+        idempotent: true
+        destructive: false
+        moneyMovement: false
+      x-ca-dry-run: false
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code:
+                  anyOf:
+                    - type: string
+                      minLength: 1
+                      maxLength: 500
+                    - type: "null"
+                  description: The code exactly as the platform shows it; null withdraws it
+              required:
+                - code
+              examples:
+                - code: "#Abc123SparkCode=="
+      responses:
+        "200":
+          description: Success
+          headers:
+            RateLimit-Limit:
+              $ref: "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              $ref: "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              $ref: "#/components/headers/RateLimit-Reset"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      participationId:
+                        type: string
+                        format: uuid
+                      campaignId:
+                        type: string
+                        format: uuid
+                      creatorId:
+                        type: string
+                        format: uuid
+                      socialAccountId:
+                        anyOf:
+                          - type: string
+                            format: uuid
+                          - type: "null"
+                      platform:
+                        type: string
+                        enum:
+                          - tiktok
+                          - instagram
+                          - youtube
+                          - facebook
+                          - x
+                      url:
+                        type: string
+                      normalizedUrl:
+                        type: string
+                      description:
+                        type:
+                          - string
+                          - "null"
+                      evidenceUrl:
+                        type:
+                          - string
+                          - "null"
+                      status:
+                        type: string
+                        enum:
+                          - submitted
+                          - pending_verification
+                          - verified
+                          - rejected
+                          - restricted
+                          - removed
+                          - unavailable
+                      reviewNote:
+                        type:
+                          - string
+                          - "null"
+                      views:
+                        type: integer
+                      settledCents:
+                        type: integer
+                        description: Gross amount this publication has put into the earnings ledger so far
+                      submittedAt:
+                        type: string
+                        format: date-time
+                      verifiedAt:
+                        anyOf:
+                          - type: string
+                            format: date-time
+                          - type: "null"
+                      lastSyncedAt:
+                        anyOf:
+                          - type: string
+                            format: date-time
+                          - type: "null"
+                      syncError:
+                        type:
+                          - string
+                          - "null"
+                      angle:
+                        type:
+                          - string
+                          - "null"
+                      adCode:
+                        type:
+                          - string
+                          - "null"
+                      adCodeAt:
+                        anyOf:
+                          - type: string
+                            format: date-time
+                          - type: "null"
+                      duplicateOfId:
+                        anyOf:
+                          - type: string
+                            format: uuid
+                          - type: "null"
+                        description: "Set when this is the same video as an earlier publication: it then waits for the brand's review and earns nothing meanwhile"
+                    required:
+                      - id
+                      - participationId
+                      - campaignId
+                      - creatorId
+                      - socialAccountId
+                      - platform
+                      - url
+                      - normalizedUrl
+                      - description
+                      - evidenceUrl
+                      - status
+                      - reviewNote
+                      - views
+                      - settledCents
+                      - submittedAt
+                      - verifiedAt
+                      - lastSyncedAt
+                      - syncError
+                      - angle
+                      - adCode
+                      - adCodeAt
+                      - duplicateOfId
+                    additionalProperties: false
                 required:
                   - data
                 additionalProperties: false
@@ -19120,6 +20110,20 @@ components:
           type:
             - string
             - "null"
+        platform:
+          anyOf:
+            - type: string
+              enum:
+                - tiktok
+                - instagram
+                - youtube
+                - facebook
+                - x
+            - type: "null"
+        handle:
+          type:
+            - string
+            - "null"
         message:
           type:
             - string
@@ -19156,6 +20160,8 @@ components:
         - token
         - creatorId
         - email
+        - platform
+        - handle
         - message
         - followUpDays
         - followUpsSent
@@ -19298,6 +20304,13 @@ components:
                   type: array
                   items:
                     type: string
+                frames:
+                  description: "The video itself, where the platform publishes pictures of it (YouTube): `match` when those pictures are moments of the approved draft, `differ` when they are not (a problem), `unread` when the draft is a link to a page and not a video file; absent where the platform gives no pictures"
+                  type: string
+                  enum:
+                    - match
+                    - differ
+                    - unread
               required:
                 - checkedAt
                 - ok
@@ -19415,6 +20428,27 @@ components:
           type:
             - string
             - "null"
+        angle:
+          description: Which of the brief's angles the clip takes, when the creator said
+          type:
+            - string
+            - "null"
+        adCode:
+          description: The creator's authorization to run the clip as a paid ad (a TikTok Spark Ads code, a Meta partnership ad code), in a campaign whose `config.rights.paidAds` is on
+          type:
+            - string
+            - "null"
+        adCodeAt:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: "null"
+        duplicateOfId:
+          anyOf:
+            - type: string
+              format: uuid
+            - type: "null"
+          description: The earlier publication this is the same video as (by the same creator on another account, or by another creator in the campaign). The first post of a video counts; a later one waits in `pending_verification` with a `duplicate_clip` fraud alert until a reviewer decides. Detected where the platform publishes pictures of the video (YouTube)
         creatorName:
           type: string
         creatorUsername:
@@ -19426,6 +20460,42 @@ components:
         campaignName:
           description: In the library listing
           type: string
+        currency:
+          description: "In the library listing: the currency of `settledCents`"
+          type: string
+        downloadUrl:
+          description: "In the library listing: the file of the approved draft the clip was made from, the clean copy to download; null when the campaign did not review drafts"
+          type:
+            - string
+            - "null"
+        rights:
+          description: "In the library listing: what the organization may do with the clip under the campaign's `config.rights`; null when the campaign asks for nothing"
+          anyOf:
+            - type: object
+              properties:
+                organicRepost:
+                  type: boolean
+                paidAds:
+                  type: boolean
+                until:
+                  anyOf:
+                    - type: string
+                      format: date-time
+                    - type: "null"
+                  description: "When the rights end; null: for as long as the clip is online"
+                expired:
+                  type: boolean
+                adCode:
+                  type: boolean
+                  description: Whether the creator has given the ad code (the code itself is `adCode`)
+              required:
+                - organicRepost
+                - paidAds
+                - until
+                - expired
+                - adCode
+              additionalProperties: false
+            - type: "null"
       required:
         - id
         - participationId
@@ -19445,104 +20515,13 @@ components:
         - verifiedAt
         - lastSyncedAt
         - syncError
+        - angle
+        - adCode
+        - adCodeAt
+        - duplicateOfId
         - creatorName
         - creatorUsername
         - accountHandle
-      additionalProperties: false
-    Publication:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        participationId:
-          type: string
-          format: uuid
-        campaignId:
-          type: string
-          format: uuid
-        creatorId:
-          type: string
-          format: uuid
-        socialAccountId:
-          anyOf:
-            - type: string
-              format: uuid
-            - type: "null"
-        platform:
-          type: string
-          enum:
-            - tiktok
-            - instagram
-            - youtube
-            - facebook
-            - x
-        url:
-          type: string
-        normalizedUrl:
-          type: string
-        description:
-          type:
-            - string
-            - "null"
-        evidenceUrl:
-          type:
-            - string
-            - "null"
-        status:
-          type: string
-          enum:
-            - submitted
-            - pending_verification
-            - verified
-            - rejected
-            - restricted
-            - removed
-            - unavailable
-        reviewNote:
-          type:
-            - string
-            - "null"
-        views:
-          type: integer
-        settledCents:
-          type: integer
-        submittedAt:
-          type: string
-          format: date-time
-        verifiedAt:
-          anyOf:
-            - type: string
-              format: date-time
-            - type: "null"
-        lastSyncedAt:
-          anyOf:
-            - type: string
-              format: date-time
-            - type: "null"
-        syncError:
-          type:
-            - string
-            - "null"
-      required:
-        - id
-        - participationId
-        - campaignId
-        - creatorId
-        - socialAccountId
-        - platform
-        - url
-        - normalizedUrl
-        - description
-        - evidenceUrl
-        - status
-        - reviewNote
-        - views
-        - settledCents
-        - submittedAt
-        - verifiedAt
-        - lastSyncedAt
-        - syncError
       additionalProperties: false
     PublicationDetail:
       type: object
@@ -19619,6 +20598,27 @@ components:
           type:
             - string
             - "null"
+        angle:
+          description: Which of the brief's angles the clip takes, when the creator said
+          type:
+            - string
+            - "null"
+        adCode:
+          description: The creator's authorization to run the clip as a paid ad (a TikTok Spark Ads code, a Meta partnership ad code), in a campaign whose `config.rights.paidAds` is on
+          type:
+            - string
+            - "null"
+        adCodeAt:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: "null"
+        duplicateOfId:
+          anyOf:
+            - type: string
+              format: uuid
+            - type: "null"
+          description: The earlier publication this is the same video as (by the same creator on another account, or by another creator in the campaign). The first post of a video counts; a later one waits in `pending_verification` with a `duplicate_clip` fraud alert until a reviewer decides. Detected where the platform publishes pictures of the video (YouTube)
         campaignName:
           type: string
         currency:
@@ -19679,6 +20679,10 @@ components:
         - verifiedAt
         - lastSyncedAt
         - syncError
+        - angle
+        - adCode
+        - adCodeAt
+        - duplicateOfId
         - campaignName
         - currency
         - history
@@ -20551,6 +21555,10 @@ components:
                     type: string
                   additionalProperties:
                     type: integer
+                verified:
+                  description: "Present when the figures were read from that platform's own analytics of the creator's connected account; absent: stated by the creator"
+                  type: string
+                  const: youtube
                 ageGroup:
                   description: The largest age group
                   type: string
@@ -22532,6 +23540,9 @@ components:
         createdAt:
           type: string
           format: date-time
+        aiKeySet:
+          type: boolean
+          description: Whether the organization has saved its own Anthropic API key (organization.ai_key.set); the key itself is never returned
         role:
           type: string
           enum:
@@ -22578,6 +23589,7 @@ components:
         - verifiedAt
         - suspendedAt
         - createdAt
+        - aiKeySet
         - role
         - rating
       additionalProperties: false
@@ -22736,6 +23748,10 @@ components:
                     type: string
                   additionalProperties:
                     type: integer
+                verified:
+                  description: "Present when the figures were read from that platform's own analytics of the creator's connected account; absent: stated by the creator"
+                  type: string
+                  const: youtube
                 ageGroup:
                   description: The largest age group
                   type: string
@@ -24226,6 +25242,27 @@ components:
                       description: "One of the organization's ambassador campaigns: creators who join this clipping campaign are entered in it too, so they earn per view and per referred customer. They get their referral link in that campaign"
                       type: string
                       format: uuid
+                    rights:
+                      description: "What the business may do with the clips beyond the creator's own post. Creators see it before they join; joining accepts it. Absent: nothing beyond the post itself"
+                      type: object
+                      properties:
+                        organicRepost:
+                          default: false
+                          description: The business may repost the clip on its own channels, crediting the creator
+                          type: boolean
+                        paidAds:
+                          default: false
+                          description: "The business may run the clip as a paid ad. The creator is then asked for an ad code for each verified clip (a TikTok Spark Ads code, a Meta partnership ad code): creator.publications.ad_code.set"
+                          type: boolean
+                        durationDays:
+                          description: "How long the rights last, counted from the day the clip is submitted; absent: for as long as the clip is online"
+                          type: integer
+                          minimum: 1
+                          maximum: 3650
+                      required:
+                        - organicRepost
+                        - paidAds
+                      additionalProperties: false
                     keepUpDays:
                       description: A clip must stay online this many days after it is submitted; one taken down sooner loses what it earned. Keep holdDays at least as long, so the earnings are still on hold then
                       type: integer
@@ -25149,6 +26186,13 @@ components:
                   type: array
                   items:
                     type: string
+                frames:
+                  description: "The video itself, where the platform publishes pictures of it (YouTube): `match` when those pictures are moments of the approved draft, `differ` when they are not (a problem), `unread` when the draft is a link to a page and not a video file; absent where the platform gives no pictures"
+                  type: string
+                  enum:
+                    - match
+                    - differ
+                    - unread
               required:
                 - checkedAt
                 - ok
@@ -25289,10 +26333,57 @@ components:
           type:
             - string
             - "null"
+        angle:
+          type:
+            - string
+            - "null"
+        adCode:
+          type:
+            - string
+            - "null"
+        adCodeAt:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: "null"
+        duplicateOfId:
+          anyOf:
+            - type: string
+              format: uuid
+            - type: "null"
+          description: "Set when this is the same video as an earlier publication: it then waits for the brand's review and earns nothing meanwhile"
         campaignName:
           type: string
         currency:
           type: string
+        rights:
+          anyOf:
+            - type: object
+              properties:
+                organicRepost:
+                  type: boolean
+                paidAds:
+                  type: boolean
+                until:
+                  anyOf:
+                    - type: string
+                      format: date-time
+                    - type: "null"
+                  description: "When the rights end; null: for as long as the clip is online"
+                expired:
+                  type: boolean
+                adCode:
+                  type: boolean
+                  description: Whether the creator has given the ad code
+              required:
+                - organicRepost
+                - paidAds
+                - until
+                - expired
+                - adCode
+              additionalProperties: false
+            - type: "null"
+          description: What the business may do with the clip beyond the creator's own post (the campaign's `config.rights`); null when the campaign asks for nothing
         history:
           type: array
           items:
@@ -25339,105 +26430,14 @@ components:
         - verifiedAt
         - lastSyncedAt
         - syncError
+        - angle
+        - adCode
+        - adCodeAt
+        - duplicateOfId
         - campaignName
         - currency
+        - rights
         - history
-      additionalProperties: false
-    CreatorPublicationRow:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        participationId:
-          type: string
-          format: uuid
-        campaignId:
-          type: string
-          format: uuid
-        creatorId:
-          type: string
-          format: uuid
-        socialAccountId:
-          anyOf:
-            - type: string
-              format: uuid
-            - type: "null"
-        platform:
-          type: string
-          enum:
-            - tiktok
-            - instagram
-            - youtube
-            - facebook
-            - x
-        url:
-          type: string
-        normalizedUrl:
-          type: string
-        description:
-          type:
-            - string
-            - "null"
-        evidenceUrl:
-          type:
-            - string
-            - "null"
-        status:
-          type: string
-          enum:
-            - submitted
-            - pending_verification
-            - verified
-            - rejected
-            - restricted
-            - removed
-            - unavailable
-        reviewNote:
-          type:
-            - string
-            - "null"
-        views:
-          type: integer
-        settledCents:
-          type: integer
-          description: Gross amount this publication has put into the earnings ledger so far
-        submittedAt:
-          type: string
-          format: date-time
-        verifiedAt:
-          anyOf:
-            - type: string
-              format: date-time
-            - type: "null"
-        lastSyncedAt:
-          anyOf:
-            - type: string
-              format: date-time
-            - type: "null"
-        syncError:
-          type:
-            - string
-            - "null"
-      required:
-        - id
-        - participationId
-        - campaignId
-        - creatorId
-        - socialAccountId
-        - platform
-        - url
-        - normalizedUrl
-        - description
-        - evidenceUrl
-        - status
-        - reviewNote
-        - views
-        - settledCents
-        - submittedAt
-        - verifiedAt
-        - lastSyncedAt
-        - syncError
       additionalProperties: false
     CreatorOverview:
       type: object
@@ -26955,6 +27955,27 @@ components:
                       description: "One of the organization's ambassador campaigns: creators who join this clipping campaign are entered in it too, so they earn per view and per referred customer. They get their referral link in that campaign"
                       type: string
                       format: uuid
+                    rights:
+                      description: "What the business may do with the clips beyond the creator's own post. Creators see it before they join; joining accepts it. Absent: nothing beyond the post itself"
+                      type: object
+                      properties:
+                        organicRepost:
+                          default: false
+                          description: The business may repost the clip on its own channels, crediting the creator
+                          type: boolean
+                        paidAds:
+                          default: false
+                          description: "The business may run the clip as a paid ad. The creator is then asked for an ad code for each verified clip (a TikTok Spark Ads code, a Meta partnership ad code): creator.publications.ad_code.set"
+                          type: boolean
+                        durationDays:
+                          description: "How long the rights last, counted from the day the clip is submitted; absent: for as long as the clip is online"
+                          type: integer
+                          minimum: 1
+                          maximum: 3650
+                      required:
+                        - organicRepost
+                        - paidAds
+                      additionalProperties: false
                     keepUpDays:
                       description: A clip must stay online this many days after it is submitted; one taken down sooner loses what it earned. Keep holdDays at least as long, so the earnings are still on hold then
                       type: integer
@@ -27577,6 +28598,10 @@ components:
                     type: string
                   additionalProperties:
                     type: integer
+                verified:
+                  description: "Present when the figures were read from that platform's own analytics of the creator's connected account; absent: stated by the creator"
+                  type: string
+                  const: youtube
                 ageGroup:
                   description: The largest age group
                   type: string
