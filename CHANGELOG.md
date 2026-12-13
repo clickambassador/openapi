@@ -7,6 +7,23 @@ tightened, an output field removed, renamed, retyped or made nullable.
 
 <!-- snapshots -->
 
+## 2026-12-13
+
+2 operation(s) added, 0 removed, 4 changed.
+
+### Worth a look
+
+- `me.get`: output `200.data.token.kind` gained value(s): account
+- `tokens.list`: output `200.data[].kind` gained value(s): account
+- `tokens.create`: output `201.data.token.kind` gained value(s): account
+- `tokens.revoke`: output `200.data.kind` gained value(s): account
+
+### Added
+
+- `organizations.list`: new operation (GET /api/v1/organizations, any)
+- `organizations.create`: new operation (POST /api/v1/organizations, any)
+- scope `organizations:write` added
+
 ## 2026-12-12.2 (breaking)
 
 0 operation(s) added, 0 removed, 7 changed.

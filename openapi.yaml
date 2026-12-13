@@ -35,6 +35,7 @@ tags:
   - name: operations
   - name: orders
   - name: organization
+  - name: organizations
   - name: packages
   - name: participations
   - name: payout_account
@@ -92,6 +93,138 @@ paths:
                 properties:
                   data:
                     $ref: "#/components/schemas/Me"
+                required:
+                  - data
+                additionalProperties: false
+        "429":
+          $ref: "#/components/responses/Error"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/organizations:
+    get:
+      operationId: organizations.list
+      summary: The organizations an account token can act in
+      description: Account tokens only. Every organization the token's user belongs to, with their role there. Send an organization's `id` as the header `X-Organization-Id` to call business operations inside it.
+      tags:
+        - business
+        - creator
+        - organizations
+      security:
+        - apiToken: []
+        - organizationApiKey: []
+      x-ca-audience: any
+      x-ca-scopes: []
+      x-ca-flags:
+        mutates: false
+        idempotent: true
+        destructive: false
+        moneyMovement: false
+      x-ca-dry-run: false
+      responses:
+        "200":
+          description: Success
+          headers:
+            RateLimit-Limit:
+              $ref: "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              $ref: "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              $ref: "#/components/headers/RateLimit-Reset"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AccountOrganization"
+                required:
+                  - data
+                additionalProperties: false
+        "429":
+          $ref: "#/components/responses/Error"
+        default:
+          $ref: "#/components/responses/Error"
+    post:
+      operationId: organizations.create
+      summary: Create an organization with its first brand
+      description: "Account tokens only. Creates a company with the token's user as owner and its first brand, as the dashboard's onboarding does. Then send the new `id` as `X-Organization-Id` to set it up: organization.update, organization.page.update, brands, campaigns. Free. Send an Idempotency-Key so a retry does not create a second one."
+      tags:
+        - business
+        - creator
+        - organizations
+      security:
+        - apiToken:
+            - organizations:write
+        - organizationApiKey:
+            - organizations:write
+      x-ca-audience: any
+      x-ca-scopes:
+        - organizations:write
+      x-ca-flags:
+        mutates: true
+        idempotent: false
+        destructive: false
+        moneyMovement: false
+      x-ca-dry-run: false
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 120
+                website:
+                  type: string
+                  format: uri
+                industry:
+                  type: string
+                  maxLength: 120
+                description:
+                  type: string
+                  maxLength: 2000
+                logoUrl:
+                  type: string
+                  format: uri
+                country:
+                  description: ISO 3166-1 alpha-2
+                  type: string
+                  minLength: 2
+                  maxLength: 2
+                contactEmail:
+                  type: string
+                  format: email
+                brandName:
+                  description: The first brand; the organization's name when absent
+                  type: string
+                  minLength: 1
+                  maxLength: 120
+              required:
+                - name
+      responses:
+        "201":
+          description: Success
+          headers:
+            RateLimit-Limit:
+              $ref: "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              $ref: "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              $ref: "#/components/headers/RateLimit-Reset"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/AccountOrganization"
                 required:
                   - data
                 additionalProperties: false
@@ -14626,6 +14759,7 @@ components:
           enum:
             - organization
             - creator
+            - account
         orgId:
           anyOf:
             - type: string
@@ -14680,6 +14814,110 @@ components:
         - lastUsedAt
         - revokedAt
         - createdAt
+      additionalProperties: false
+    AccountOrganization:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+            - business
+            - agency
+        name:
+          type: string
+        slug:
+          type: string
+        website:
+          type:
+            - string
+            - "null"
+        industry:
+          type:
+            - string
+            - "null"
+        description:
+          type:
+            - string
+            - "null"
+        logoUrl:
+          type:
+            - string
+            - "null"
+        coverUrl:
+          type:
+            - string
+            - "null"
+        tagline:
+          type:
+            - string
+            - "null"
+        accentColor:
+          type:
+            - string
+            - "null"
+        featuredCampaignId:
+          anyOf:
+            - type: string
+              format: uuid
+            - type: "null"
+        country:
+          type:
+            - string
+            - "null"
+        contactEmail:
+          type:
+            - string
+            - "null"
+        platformFeeBps:
+          type:
+            - integer
+            - "null"
+        verifiedAt:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: "null"
+        suspendedAt:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: "null"
+        createdAt:
+          type: string
+          format: date-time
+        role:
+          type: string
+          enum:
+            - owner
+            - admin
+            - campaign_manager
+            - recruiter
+            - analyst
+            - finance
+            - viewer
+      required:
+        - id
+        - kind
+        - name
+        - slug
+        - website
+        - industry
+        - description
+        - logoUrl
+        - coverUrl
+        - tagline
+        - accentColor
+        - featuredCampaignId
+        - country
+        - contactEmail
+        - platformFeeBps
+        - verifiedAt
+        - suspendedAt
+        - createdAt
+        - role
       additionalProperties: false
     OperationSummary:
       type: object
@@ -22935,6 +23173,9 @@ x-ca-scopes:
   tokens:write:
     audience: any
     description: Create and revoke API tokens, never with more access than the calling token
+  organizations:write:
+    audience: any
+    description: Create organizations (account tokens only)
   money:write:
     audience: any
     description: Required, on top of the operation's own scope, by every operation that moves money
