@@ -12,7 +12,7 @@ collection are generated from it.
 | [`CHANGELOG.md`](CHANGELOG.md) | What changed between snapshots, with breaking changes called out |
 | [`known-issues.json`](known-issues.json) | Defects in the live document that validation tolerates until the source is fixed |
 
-This snapshot: API version **1.0.0**, 206 operations (112 for businesses, 79 for creators, 15 for both).
+This snapshot: API version **1.0.0**, 279 operations (176 for businesses, 86 for creators, 17 for both).
 
 ## Use it
 
