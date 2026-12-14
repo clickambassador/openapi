@@ -7,6 +7,557 @@ tightened, an output field removed, renamed, retyped or made nullable.
 
 <!-- snapshots -->
 
+## 2026-12-14.2 (breaking)
+
+41 operation(s) added, 0 removed, 110 changed.
+
+### Breaking
+
+- `campaigns.create`: new required input `body.brief.angles[](object)`
+- `campaigns.create`: new required input `body.brief.angles[](string)`
+- `campaigns.create`: input `body.brief.angles` maxItems: none → 20
+- `campaigns.create`: input `body.brief.angles[]` changed type: string → anyOf
+- `campaigns.update`: new required input `body.brief.angles[](object)`
+- `campaigns.update`: new required input `body.brief.angles[](string)`
+- `campaigns.update`: input `body.brief.angles` maxItems: none → 20
+- `campaigns.update`: input `body.brief.angles[]` changed type: string → anyOf
+- `campaigns.listing.get`: output `200.data.gallery[]` changed type: string<uri> → anyOf
+- `campaigns.listing.update`: new required input `body.gallery[](string)`
+- `campaigns.listing.update`: new required input `body.gallery[](object)`
+- `campaigns.listing.update`: input `body.gallery[]` changed type: string<uri> → anyOf
+- `campaigns.listing.update`: output `200.data.gallery[]` changed type: string<uri> → anyOf
+- `creator.campaigns.get`: output `200.data.brief.angles[]` changed type: string → anyOf
+- `creator.campaigns.get`: output `200.data.presentation.gallery[]` changed type: string<uri> → anyOf
+- `creator.invitations.get`: output `200.data.campaign.brief.angles[]` changed type: string → anyOf
+- `public.campaigns.get`: output `200.data.brief.angles[]` changed type: string → anyOf
+- `public.campaigns.get`: output `200.data.presentation.gallery[]` changed type: string<uri> → anyOf
+
+### Worth a look
+
+- `participations.list`: output `200.data[].participation.status` gained value(s): waitlisted
+- `participations.approve`: output `200.data.status` gained value(s): waitlisted
+- `participations.reject`: output `200.data.status` gained value(s): waitlisted
+- `participations.suspend`: output `200.data.status` gained value(s): waitlisted
+- `participations.reinstate`: output `200.data.status` gained value(s): waitlisted
+- `participations.complete`: output `200.data.status` gained value(s): waitlisted
+- `participations.tags.set`: output `200.data.status` gained value(s): waitlisted
+- `participations.terms.set`: output `200.data.status` gained value(s): waitlisted
+- `conversions.list`: output `200.data[].participationStatus` gained value(s): waitlisted
+- `creators.get`: output `200.data.campaigns[].participationStatus` gained value(s): waitlisted
+- `sandbox.join`: output `200.data.status` gained value(s): waitlisted
+- `marketplace.campaigns.search`: output `200.data[].participationStatus` gained value(s): waitlisted
+- `marketplace.recommendations.list`: output `200.data[].participationStatus` gained value(s): waitlisted
+- `creator.campaigns.list`: output `200.data[].participation.status` gained value(s): waitlisted
+- `creator.campaigns.list`: output `200.data[].campaign.participationStatus` gained value(s): waitlisted
+- `creator.campaigns.get`: output `200.data.participation.status` gained value(s): waitlisted
+- `creator.campaigns.join`: output `200.data.status` gained value(s): waitlisted
+- `creator.participations.withdraw`: output `200.data.status` gained value(s): waitlisted
+- `creator.invitations.accept`: output `200.data.status` gained value(s): waitlisted
+- `referral_links.list`: output `200.data[].participationStatus` gained value(s): waitlisted
+- `referral_links.get`: output `200.data.participationStatus` gained value(s): waitlisted
+
+### Added
+
+- `campaigns.diff`: new operation (POST /api/v1/campaigns/{id}/diff, business)
+- `campaigns.terms.list`: new operation (GET /api/v1/campaigns/{id}/terms, business)
+- `campaigns.terms.update`: new operation (POST /api/v1/campaigns/{id}/terms, business)
+- `campaigns.referral.link`: new operation (POST /api/v1/campaigns/{id}/referral, business)
+- `campaigns.clone`: new operation (POST /api/v1/campaigns/{id}/clone, business)
+- `participations.shortlist.set`: new operation (PUT /api/v1/participations/{id}/shortlist, business)
+- `rate_cards.list`: new operation (GET /api/v1/rate-cards, business)
+- `rate_cards.save`: new operation (PUT /api/v1/rate-cards/{rateCardId}, business)
+- `rate_cards.delete`: new operation (DELETE /api/v1/rate-cards/{rateCardId}, business)
+- `invitations.stats`: new operation (GET /api/v1/invitations/stats, business)
+- `publications.by_angle`: new operation (GET /api/v1/publications/by-angle, business)
+- `publications.ad_codes.list`: new operation (GET /api/v1/publications/ad-codes, business)
+- `publications.ad_code.mark_used`: new operation (PUT /api/v1/publications/{id}/ad-code/used, business)
+- `publications.views.approve`: new operation (POST /api/v1/publications/{id}/views/approve, business)
+- `campaigns.budget.lower`: new operation (POST /api/v1/campaigns/{id}/budget/lower, business)
+- `analytics.campaign.funnel.get`: new operation (GET /api/v1/analytics/campaigns/{id}/funnel, business)
+- `analytics.campaign.clips.get`: new operation (GET /api/v1/analytics/campaigns/{id}/clips, business)
+- `reports.campaigns.get`: new operation (GET /api/v1/reports/campaigns, business)
+- `reports.settings.get`: new operation (GET /api/v1/reports/settings, business)
+- `reports.schedule.set`: new operation (PUT /api/v1/reports/schedule, business)
+- `reports.digest.set`: new operation (PUT /api/v1/reports/digest, business)
+- `reports.digest.test`: new operation (POST /api/v1/reports/digest/test, business)
+- `exports.get`: new operation (GET /api/v1/exports/{dataset}, business)
+- `exports.create`: new operation (POST /api/v1/exports, business)
+- `exports.bucket.set`: new operation (PUT /api/v1/exports/bucket, business)
+- `exports.bucket.remove`: new operation (DELETE /api/v1/exports/bucket, business)
+- `creators.similar`: new operation (GET /api/v1/similar-creators, business)
+- `creator_fields.list`: new operation (GET /api/v1/creator-fields, business)
+- `creator_fields.set`: new operation (PUT /api/v1/creator-fields, business)
+- `creator_tasks.list`: new operation (GET /api/v1/creator-tasks, business)
+- `creator_tasks.create`: new operation (POST /api/v1/creator-tasks, business)
+- `creator_tasks.update`: new operation (PATCH /api/v1/creator-tasks/{id}, business)
+- `creator_tasks.delete`: new operation (DELETE /api/v1/creator-tasks/{id}, business)
+- `creators.export`: new operation (GET /api/v1/creators-export, business)
+- `creators.import`: new operation (POST /api/v1/creators-import, business)
+- `organization.page.sources`: new operation (GET /api/v1/organization/page/sources, business)
+- `organization.page.analytics`: new operation (GET /api/v1/organization/page/analytics, business)
+- `organization.verification.start`: new operation (POST /api/v1/organization/verification, business)
+- `organization.verification.check`: new operation (POST /api/v1/organization/verification/check, business)
+- `profile.referrals.get`: new operation (GET /api/v1/creator/profile/referrals, creator)
+- `creator.campaigns.clips.funnel`: new operation (GET /api/v1/creator/campaigns/{id}/clips/funnel, creator)
+- `organizations.list`: output `200.data[].previousSlugs` added
+- `organizations.list`: output `200.data[].page` added
+- `organizations.list`: output `200.data[].verification` added
+- `organizations.create`: output `201.data.previousSlugs` added
+- `organizations.create`: output `201.data.page` added
+- `organizations.create`: output `201.data.verification` added
+- `campaigns.create`: input `body.eligibility.maxActiveCreators` added (optional)
+- `campaigns.create`: input `body.config(object).controls` added (optional)
+- `campaigns.create`: input `body.config(object).funding(object).autoTopUp.maxPerMonthCents` added (optional)
+- `campaigns.create`: input `body.config(object).onBudgetExhausted` added (optional)
+- `campaigns.create`: input `body.config(object).maxClipsPerDay` added (optional)
+- `campaigns.create`: input `body.config(object).minClipsPerWeek` added (optional)
+- `campaigns.create`: input `body.config(object).creatorReferralBonusCents` added (optional)
+- `campaigns.create`: input `body.config(object).boosts` added (optional)
+- `campaigns.create`: input `body.config(object).pools` added (optional)
+- `campaigns.create`: input `body.config(object).cpmBoost` added (optional)
+- `campaigns.create`: input `body.config(object).payout` added (optional)
+- `campaigns.create`: output `201.data.pausedReason` added
+- `campaigns.create`: output `201.data.pausedBy` added
+- `campaigns.create`: output `201.data.termsVersion` added
+- `campaigns.get`: output `200.data.campaign.pausedReason` added
+- `campaigns.get`: output `200.data.campaign.pausedBy` added
+- `campaigns.get`: output `200.data.campaign.termsVersion` added
+- `campaigns.update`: input `query.dry_run` added (optional)
+- `campaigns.update`: input `body.eligibility.maxActiveCreators` added (optional)
+- `campaigns.update`: input `body.config(object).controls` added (optional)
+- `campaigns.update`: input `body.config(object).funding(object).autoTopUp.maxPerMonthCents` added (optional)
+- `campaigns.update`: input `body.config(object).onBudgetExhausted` added (optional)
+- `campaigns.update`: input `body.config(object).maxClipsPerDay` added (optional)
+- `campaigns.update`: input `body.config(object).minClipsPerWeek` added (optional)
+- `campaigns.update`: input `body.config(object).creatorReferralBonusCents` added (optional)
+- `campaigns.update`: input `body.config(object).boosts` added (optional)
+- `campaigns.update`: input `body.config(object).pools` added (optional)
+- `campaigns.update`: input `body.config(object).cpmBoost` added (optional)
+- `campaigns.update`: input `body.config(object).payout` added (optional)
+- `campaigns.update`: output `200.data.pausedReason` added
+- `campaigns.update`: output `200.data.pausedBy` added
+- `campaigns.update`: output `200.data.termsVersion` added
+- `campaigns.publish`: output `200.data.pausedReason` added
+- `campaigns.publish`: output `200.data.pausedBy` added
+- `campaigns.publish`: output `200.data.termsVersion` added
+- `campaigns.pause`: input `query.dry_run` added (optional)
+- `campaigns.pause`: output `200.data.pausedReason` added
+- `campaigns.pause`: output `200.data.pausedBy` added
+- `campaigns.pause`: output `200.data.termsVersion` added
+- `campaigns.resume`: input `query.dry_run` added (optional)
+- `campaigns.resume`: output `200.data.pausedReason` added
+- `campaigns.resume`: output `200.data.pausedBy` added
+- `campaigns.resume`: output `200.data.termsVersion` added
+- `campaigns.complete`: input `query.dry_run` added (optional)
+- `campaigns.complete`: output `200.data.pausedReason` added
+- `campaigns.complete`: output `200.data.pausedBy` added
+- `campaigns.complete`: output `200.data.termsVersion` added
+- `campaigns.cancel`: input `query.dry_run` added (optional)
+- `campaigns.cancel`: input `body` added (optional)
+- `campaigns.cancel`: output `200.data.pausedReason` added
+- `campaigns.cancel`: output `200.data.pausedBy` added
+- `campaigns.cancel`: output `200.data.termsVersion` added
+- `campaigns.cancel`: output `200.data.refund` added
+- `campaigns.archive`: input `query.dry_run` added (optional)
+- `campaigns.archive`: output `200.data.pausedReason` added
+- `campaigns.archive`: output `200.data.pausedBy` added
+- `campaigns.archive`: output `200.data.termsVersion` added
+- `campaigns.listing.get`: output `200.data.sections` added
+- `campaigns.listing.get`: output `200.data.language` added
+- `campaigns.listing.get`: output `200.data.translations` added
+- `campaigns.listing.get`: output `200.data.gallery[](string)` added
+- `campaigns.listing.get`: output `200.data.gallery[](object)` added
+- `campaigns.listing.get`: output `200.data.liveStats` added
+- `campaigns.listing.update`: input `query.dry_run` added (optional)
+- `campaigns.listing.update`: input `body.sections` added (optional)
+- `campaigns.listing.update`: input `body.language` added (optional)
+- `campaigns.listing.update`: input `body.translations` added (optional)
+- `campaigns.listing.update`: input `body.liveStats` added (optional)
+- `campaigns.listing.update`: output `200.data.sections` added
+- `campaigns.listing.update`: output `200.data.language` added
+- `campaigns.listing.update`: output `200.data.translations` added
+- `campaigns.listing.update`: output `200.data.gallery[](string)` added
+- `campaigns.listing.update`: output `200.data.gallery[](object)` added
+- `campaigns.listing.update`: output `200.data.liveStats` added
+- `participations.list`: input `query.shortlisted` added (optional)
+- `participations.list`: input `query.sort` added (optional)
+- `participations.list`: input `query.status` gained value(s): waitlisted
+- `participations.list`: output `200.data[].participation.shortlisted` added
+- `participations.list`: output `200.data[].participation.source` added
+- `participations.list`: output `200.data[].participation.waitlistedAt` added
+- `participations.list`: output `200.data[].score` added
+- `participations.approve`: input `query.dry_run` added (optional)
+- `participations.approve`: input `body` added (optional)
+- `participations.approve`: output `200.data.shortlisted` added
+- `participations.approve`: output `200.data.source` added
+- `participations.approve`: output `200.data.waitlistedAt` added
+- `participations.reject`: input `query.dry_run` added (optional)
+- `participations.reject`: input `body.inviteToCampaignId` added (optional)
+- `participations.reject`: output `200.data.shortlisted` added
+- `participations.reject`: output `200.data.source` added
+- `participations.reject`: output `200.data.waitlistedAt` added
+- `participations.suspend`: input `query.dry_run` added (optional)
+- `participations.suspend`: output `200.data.shortlisted` added
+- `participations.suspend`: output `200.data.source` added
+- `participations.suspend`: output `200.data.waitlistedAt` added
+- `participations.reinstate`: input `query.dry_run` added (optional)
+- `participations.reinstate`: output `200.data.shortlisted` added
+- `participations.reinstate`: output `200.data.source` added
+- `participations.reinstate`: output `200.data.waitlistedAt` added
+- `participations.complete`: input `query.dry_run` added (optional)
+- `participations.complete`: output `200.data.shortlisted` added
+- `participations.complete`: output `200.data.source` added
+- `participations.complete`: output `200.data.waitlistedAt` added
+- `participations.tags.set`: input `query.dry_run` added (optional)
+- `participations.tags.set`: output `200.data.shortlisted` added
+- `participations.tags.set`: output `200.data.source` added
+- `participations.tags.set`: output `200.data.waitlistedAt` added
+- `participations.terms.set`: input `query.dry_run` added (optional)
+- `participations.terms.set`: output `200.data.shortlisted` added
+- `participations.terms.set`: output `200.data.source` added
+- `participations.terms.set`: output `200.data.waitlistedAt` added
+- `invitations.list`: output `200.data[].followUpMessages` added
+- `invitations.list`: output `200.data[].subject` added
+- `invitations.list`: output `200.data[].variant` added
+- `invitations.list`: output `200.data[].batchId` added
+- `invitations.list`: output `200.data[].openedAt` added
+- `invitations.list`: output `200.data[].openedStep` added
+- `invitations.create`: input `query.dry_run` added (optional)
+- `invitations.create`: input `body.subject` added (optional)
+- `invitations.create`: input `body.steps` added (optional)
+- `invitations.create`: input `body.variantB` added (optional)
+- `invitations.create`: output `201.data[].followUpMessages` added
+- `invitations.create`: output `201.data[].subject` added
+- `invitations.create`: output `201.data[].variant` added
+- `invitations.create`: output `201.data[].batchId` added
+- `invitations.create`: output `201.data[].openedAt` added
+- `invitations.create`: output `201.data[].openedStep` added
+- `invitations.revoke`: input `query.dry_run` added (optional)
+- `invitations.revoke`: output `200.data.followUpMessages` added
+- `invitations.revoke`: output `200.data.subject` added
+- `invitations.revoke`: output `200.data.variant` added
+- `invitations.revoke`: output `200.data.batchId` added
+- `invitations.revoke`: output `200.data.openedAt` added
+- `invitations.revoke`: output `200.data.openedStep` added
+- `invitations.resend`: input `query.dry_run` added (optional)
+- `invitations.resend`: output `200.data.followUpMessages` added
+- `invitations.resend`: output `200.data.subject` added
+- `invitations.resend`: output `200.data.variant` added
+- `invitations.resend`: output `200.data.batchId` added
+- `invitations.resend`: output `200.data.openedAt` added
+- `invitations.resend`: output `200.data.openedStep` added
+- `drafts.list`: output `200.data[].angle` added
+- `drafts.list`: output `200.data[].hook` added
+- `drafts.list`: output `200.data[].slaWarnedAt` added
+- `drafts.get`: output `200.data.angle` added
+- `drafts.get`: output `200.data.hook` added
+- `drafts.get`: output `200.data.slaWarnedAt` added
+- `drafts.approve`: input `query.dry_run` added (optional)
+- `drafts.approve`: output `200.data.angle` added
+- `drafts.approve`: output `200.data.hook` added
+- `drafts.approve`: output `200.data.slaWarnedAt` added
+- `drafts.request_changes`: input `query.dry_run` added (optional)
+- `drafts.request_changes`: output `200.data.angle` added
+- `drafts.request_changes`: output `200.data.hook` added
+- `drafts.request_changes`: output `200.data.slaWarnedAt` added
+- `drafts.reject`: input `query.dry_run` added (optional)
+- `drafts.reject`: output `200.data.angle` added
+- `drafts.reject`: output `200.data.hook` added
+- `drafts.reject`: output `200.data.slaWarnedAt` added
+- `drafts.bulk_review`: input `query.dry_run` added (optional)
+- `publications.list`: output `200.data[].adCodeExpiresAt` added
+- `publications.list`: output `200.data[].adCodeUsedAt` added
+- `publications.list`: output `200.data[].adCodeRemindedAt` added
+- `publications.list`: output `200.data[].hook` added
+- `publications.list`: output `200.data[].approvedViews` added
+- `publications.list`: output `200.data[].termsVersion` added
+- `publications.list`: output `200.data[].topPerformerAt` added
+- `publications.review`: input `query.dry_run` added (optional)
+- `publications.review`: output `200.data.adCodeExpiresAt` added
+- `publications.review`: output `200.data.adCodeUsedAt` added
+- `publications.review`: output `200.data.adCodeRemindedAt` added
+- `publications.review`: output `200.data.hook` added
+- `publications.review`: output `200.data.approvedViews` added
+- `publications.review`: output `200.data.termsVersion` added
+- `publications.review`: output `200.data.topPerformerAt` added
+- `publications.get`: output `200.data.adCodeExpiresAt` added
+- `publications.get`: output `200.data.adCodeUsedAt` added
+- `publications.get`: output `200.data.adCodeRemindedAt` added
+- `publications.get`: output `200.data.hook` added
+- `publications.get`: output `200.data.approvedViews` added
+- `publications.get`: output `200.data.termsVersion` added
+- `publications.get`: output `200.data.topPerformerAt` added
+- `publications.metrics.record`: input `query.dry_run` added (optional)
+- `payouts.list`: output `200.payments[].autoTopUp` added
+- `campaigns.budget.get`: output `200.data.dailySpendCents` added
+- `campaigns.budget.get`: output `200.data.forecastExhaustedAt` added
+- `disputes.open`: input `query.dry_run` added (optional)
+- `creators.get`: output `200.data.ownerUserId` added
+- `creators.get`: output `200.data.customFields` added
+- `creators.notes.update`: input `query.dry_run` added (optional)
+- `creators.notes.update`: input `body.ownerUserId` added (optional)
+- `creators.notes.update`: input `body.customFields` added (optional)
+- `creators.notes.update`: output `200.data.ownerUserId` added
+- `creators.notes.update`: output `200.data.customFields` added
+- `creators.pipeline.set`: input `query.dry_run` added (optional)
+- `creators.pipeline.set`: output `200.data.ownerUserId` added
+- `creators.pipeline.set`: output `200.data.customFields` added
+- `creators.save`: input `query.dry_run` added (optional)
+- `creator_lists.create`: input `query.dry_run` added (optional)
+- `creator_lists.rename`: input `query.dry_run` added (optional)
+- `creator_lists.delete`: input `query.dry_run` added (optional)
+- `creator_lists.members.add`: input `query.dry_run` added (optional)
+- `creator_lists.members.remove`: input `query.dry_run` added (optional)
+- `saved_searches.create`: input `query.dry_run` added (optional)
+- `saved_searches.update`: input `query.dry_run` added (optional)
+- `saved_searches.delete`: input `query.dry_run` added (optional)
+- `rules.create`: input `query.dry_run` added (optional)
+- `rules.update`: input `query.dry_run` added (optional)
+- `rules.delete`: input `query.dry_run` added (optional)
+- `webhooks.create`: input `body.events[]` gained value(s): campaign.updated, campaign.paused, campaign.terms_changed, campaign.budget_low, application.scored, creator.waitlisted, participation.quota_reminder, draft.sla_warning, publication.top_performer, publication.ad_code_reminder
+- `webhooks.update`: input `query.dry_run` added (optional)
+- `webhooks.update`: input `body.events[]` gained value(s): campaign.updated, campaign.paused, campaign.terms_changed, campaign.budget_low, application.scored, creator.waitlisted, participation.quota_reminder, draft.sla_warning, publication.top_performer, publication.ad_code_reminder
+- `webhooks.delete`: input `query.dry_run` added (optional)
+- `sandbox.join`: output `200.data.shortlisted` added
+- `sandbox.join`: output `200.data.source` added
+- `sandbox.join`: output `200.data.waitlistedAt` added
+- `sandbox.drafts.submit`: output `201.data.angle` added
+- `sandbox.drafts.submit`: output `201.data.hook` added
+- `sandbox.drafts.submit`: output `201.data.slaWarnedAt` added
+- `sandbox.publications.submit`: output `201.data.adCodeExpiresAt` added
+- `sandbox.publications.submit`: output `201.data.adCodeUsedAt` added
+- `sandbox.publications.submit`: output `201.data.adCodeRemindedAt` added
+- `sandbox.publications.submit`: output `201.data.hook` added
+- `sandbox.publications.submit`: output `201.data.approvedViews` added
+- `sandbox.publications.submit`: output `201.data.termsVersion` added
+- `sandbox.publications.submit`: output `201.data.topPerformerAt` added
+- `sandbox.publications.set_views`: output `200.data.adCodeExpiresAt` added
+- `sandbox.publications.set_views`: output `200.data.adCodeUsedAt` added
+- `sandbox.publications.set_views`: output `200.data.adCodeRemindedAt` added
+- `sandbox.publications.set_views`: output `200.data.hook` added
+- `sandbox.publications.set_views`: output `200.data.approvedViews` added
+- `sandbox.publications.set_views`: output `200.data.termsVersion` added
+- `sandbox.publications.set_views`: output `200.data.topPerformerAt` added
+- `assets.list`: output `200.data[].angleId` added
+- `assets.list`: output `200.data[].platform` added
+- `assets.create`: input `query.dry_run` added (optional)
+- `assets.create`: input `body.angleId` added (optional)
+- `assets.create`: input `body.platform` added (optional)
+- `assets.create`: output `201.data.angleId` added
+- `assets.create`: output `201.data.platform` added
+- `assets.update`: input `query.dry_run` added (optional)
+- `assets.update`: input `body.angleId` added (optional)
+- `assets.update`: input `body.platform` added (optional)
+- `assets.update`: output `200.data.angleId` added
+- `assets.update`: output `200.data.platform` added
+- `assets.delete`: input `query.dry_run` added (optional)
+- `conversations.start`: input `query.dry_run` added (optional)
+- `conversations.mark_read`: input `query.dry_run` added (optional)
+- `conversations.block`: input `query.dry_run` added (optional)
+- `conversations.report`: input `query.dry_run` added (optional)
+- `replies.create`: input `query.dry_run` added (optional)
+- `replies.update`: input `query.dry_run` added (optional)
+- `replies.delete`: input `query.dry_run` added (optional)
+- `orders.request_revision`: input `query.dry_run` added (optional)
+- `reviews.create`: input `query.dry_run` added (optional)
+- `reviews.report`: input `query.dry_run` added (optional)
+- `notifications.mark_read`: input `query.dry_run` added (optional)
+- `organization.get`: output `200.data.previousSlugs` added
+- `organization.get`: output `200.data.page` added
+- `organization.get`: output `200.data.verification` added
+- `organization.update`: input `query.dry_run` added (optional)
+- `organization.update`: output `200.data.previousSlugs` added
+- `organization.update`: output `200.data.page` added
+- `organization.update`: output `200.data.verification` added
+- `organization.page.update`: input `query.dry_run` added (optional)
+- `organization.page.update`: input `body.slug` added (optional)
+- `organization.page.update`: input `body.sections` added (optional)
+- `organization.page.update`: input `body.about` added (optional)
+- `organization.page.update`: input `body.values` added (optional)
+- `organization.page.update`: input `body.faq` added (optional)
+- `organization.page.update`: input `body.gallery` added (optional)
+- `organization.page.update`: input `body.press` added (optional)
+- `organization.page.update`: input `body.contact` added (optional)
+- `organization.page.update`: input `body.featuredCampaignIds` added (optional)
+- `organization.page.update`: input `body.stats` added (optional)
+- `organization.page.update`: input `body.videoUrl` added (optional)
+- `organization.page.update`: input `body.secondaryColor` added (optional)
+- `organization.page.update`: input `body.logoDarkUrl` added (optional)
+- `organization.page.update`: input `body.coverMobileUrl` added (optional)
+- `organization.page.update`: input `body.theme` added (optional)
+- `organization.page.update`: input `body.coverFocus` added (optional)
+- `organization.page.update`: input `body.seo` added (optional)
+- `organization.page.update`: input `body.guidelines` added (optional)
+- `organization.page.update`: output `200.data.previousSlugs` added
+- `organization.page.update`: output `200.data.page` added
+- `organization.page.update`: output `200.data.verification` added
+- `organization.campaign_defaults.update`: input `query.dry_run` added (optional)
+- `organization.ai_key.remove`: input `query.dry_run` added (optional)
+- `brands.create`: input `query.dry_run` added (optional)
+- `brands.update`: input `query.dry_run` added (optional)
+- `brands.delete`: input `query.dry_run` added (optional)
+- `profile.get`: output `200.data.showcaseClips` added
+- `profile.update`: input `body.showcaseClips` added (optional)
+- `profile.update`: output `200.data.showcaseClips` added
+- `marketplace.campaigns.search`: output `200.data[].orgVerified` added
+- `marketplace.campaigns.search`: output `200.data[].headline(clipping).referral` added
+- `marketplace.campaigns.search`: output `200.data[].headline(ambassador).partOf` added
+- `marketplace.recommendations.list`: output `200.data[].orgVerified` added
+- `marketplace.recommendations.list`: output `200.data[].headline(clipping).referral` added
+- `marketplace.recommendations.list`: output `200.data[].headline(ambassador).partOf` added
+- `favorites.list`: output `200.data.campaigns[].orgVerified` added
+- `favorites.list`: output `200.data.campaigns[].headline(clipping).referral` added
+- `favorites.list`: output `200.data.campaigns[].headline(ambassador).partOf` added
+- `creator.campaigns.list`: output `200.data[].participation.source` added
+- `creator.campaigns.list`: output `200.data[].participation.waitlistedAt` added
+- `creator.campaigns.list`: output `200.data[].campaign.orgVerified` added
+- `creator.campaigns.list`: output `200.data[].campaign.headline(clipping).referral` added
+- `creator.campaigns.list`: output `200.data[].campaign.headline(ambassador).partOf` added
+- `creator.campaigns.get`: input `query.locale` added (optional)
+- `creator.campaigns.get`: output `200.data.orgVerified` added
+- `creator.campaigns.get`: output `200.data.headline(clipping).referral` added
+- `creator.campaigns.get`: output `200.data.headline(ambassador).partOf` added
+- `creator.campaigns.get`: output `200.data.company.guidelines` added
+- `creator.campaigns.get`: output `200.data.brief.angles[](object)` added
+- `creator.campaigns.get`: output `200.data.brief.angles[](string)` added
+- `creator.campaigns.get`: output `200.data.terms(clipping).controls` added
+- `creator.campaigns.get`: output `200.data.terms(clipping).funding(object).autoTopUp.maxPerMonthCents` added
+- `creator.campaigns.get`: output `200.data.terms(clipping).onBudgetExhausted` added
+- `creator.campaigns.get`: output `200.data.terms(clipping).maxClipsPerDay` added
+- `creator.campaigns.get`: output `200.data.terms(clipping).minClipsPerWeek` added
+- `creator.campaigns.get`: output `200.data.terms(clipping).creatorReferralBonusCents` added
+- `creator.campaigns.get`: output `200.data.terms(clipping).boosts` added
+- `creator.campaigns.get`: output `200.data.terms(clipping).pools` added
+- `creator.campaigns.get`: output `200.data.terms(clipping).cpmBoost` added
+- `creator.campaigns.get`: output `200.data.terms(clipping).payout` added
+- `creator.campaigns.get`: output `200.data.upcomingTerms` added
+- `creator.campaigns.get`: output `200.data.presentation.sections` added
+- `creator.campaigns.get`: output `200.data.presentation.language` added
+- `creator.campaigns.get`: output `200.data.presentation.translations` added
+- `creator.campaigns.get`: output `200.data.presentation.gallery[](string)` added
+- `creator.campaigns.get`: output `200.data.presentation.gallery[](object)` added
+- `creator.campaigns.get`: output `200.data.presentation.liveStats` added
+- `creator.campaigns.get`: output `200.data.stats` added
+- `creator.campaigns.get`: output `200.data.locale` added
+- `creator.campaigns.get`: output `200.data.exampleClips` added
+- `creator.campaigns.get`: output `200.data.participation.source` added
+- `creator.campaigns.get`: output `200.data.participation.waitlistedAt` added
+- `creator.campaigns.assets.list`: input `query.angle` added (optional)
+- `creator.campaigns.assets.list`: input `query.platform` added (optional)
+- `creator.campaigns.assets.list`: output `200.data[].angleId` added
+- `creator.campaigns.assets.list`: output `200.data[].platform` added
+- `creator.campaigns.join`: input `body.ref` added (optional)
+- `creator.campaigns.join`: output `200.data.source` added
+- `creator.campaigns.join`: output `200.data.waitlistedAt` added
+- `creator.participations.withdraw`: output `200.data.source` added
+- `creator.participations.withdraw`: output `200.data.waitlistedAt` added
+- `creator.invitations.get`: output `200.data.campaign.brief.angles[](object)` added
+- `creator.invitations.get`: output `200.data.campaign.brief.angles[](string)` added
+- `creator.invitations.get`: output `200.data.compensation(clipping).referral` added
+- `creator.invitations.get`: output `200.data.compensation(ambassador).partOf` added
+- `creator.invitations.accept`: output `200.data.source` added
+- `creator.invitations.accept`: output `200.data.waitlistedAt` added
+- `creator.drafts.list`: output `200.data[].angle` added
+- `creator.drafts.list`: output `200.data[].hook` added
+- `creator.drafts.list`: output `200.data[].slaWarnedAt` added
+- `creator.drafts.submit`: input `body.angle` added (optional)
+- `creator.drafts.submit`: input `body.hook` added (optional)
+- `creator.drafts.submit`: output `201.data.angle` added
+- `creator.drafts.submit`: output `201.data.hook` added
+- `creator.drafts.submit`: output `201.data.slaWarnedAt` added
+- `creator.drafts.get`: output `200.data.angle` added
+- `creator.drafts.get`: output `200.data.hook` added
+- `creator.drafts.get`: output `200.data.slaWarnedAt` added
+- `creator.drafts.revise`: output `200.data.angle` added
+- `creator.drafts.revise`: output `200.data.hook` added
+- `creator.drafts.revise`: output `200.data.slaWarnedAt` added
+- `creator.publications.list`: output `200.data[].adCodeExpiresAt` added
+- `creator.publications.list`: output `200.data[].adCodeUsedAt` added
+- `creator.publications.list`: output `200.data[].adCodeRemindedAt` added
+- `creator.publications.list`: output `200.data[].hook` added
+- `creator.publications.list`: output `200.data[].approvedViews` added
+- `creator.publications.list`: output `200.data[].termsVersion` added
+- `creator.publications.list`: output `200.data[].topPerformerAt` added
+- `creator.publications.submit`: input `body.hook` added (optional)
+- `creator.publications.submit`: output `201.data.adCodeExpiresAt` added
+- `creator.publications.submit`: output `201.data.adCodeUsedAt` added
+- `creator.publications.submit`: output `201.data.adCodeRemindedAt` added
+- `creator.publications.submit`: output `201.data.hook` added
+- `creator.publications.submit`: output `201.data.approvedViews` added
+- `creator.publications.submit`: output `201.data.termsVersion` added
+- `creator.publications.submit`: output `201.data.topPerformerAt` added
+- `creator.publications.get`: output `200.data.adCodeExpiresAt` added
+- `creator.publications.get`: output `200.data.adCodeUsedAt` added
+- `creator.publications.get`: output `200.data.adCodeRemindedAt` added
+- `creator.publications.get`: output `200.data.hook` added
+- `creator.publications.get`: output `200.data.approvedViews` added
+- `creator.publications.get`: output `200.data.termsVersion` added
+- `creator.publications.get`: output `200.data.topPerformerAt` added
+- `creator.publications.update`: output `200.data.adCodeExpiresAt` added
+- `creator.publications.update`: output `200.data.adCodeUsedAt` added
+- `creator.publications.update`: output `200.data.adCodeRemindedAt` added
+- `creator.publications.update`: output `200.data.hook` added
+- `creator.publications.update`: output `200.data.approvedViews` added
+- `creator.publications.update`: output `200.data.termsVersion` added
+- `creator.publications.update`: output `200.data.topPerformerAt` added
+- `creator.publications.ad_code.set`: input `body.expiresAt` added (optional)
+- `creator.publications.ad_code.set`: output `200.data.adCodeExpiresAt` added
+- `creator.publications.ad_code.set`: output `200.data.adCodeUsedAt` added
+- `creator.publications.ad_code.set`: output `200.data.adCodeRemindedAt` added
+- `creator.publications.ad_code.set`: output `200.data.hook` added
+- `creator.publications.ad_code.set`: output `200.data.approvedViews` added
+- `creator.publications.ad_code.set`: output `200.data.termsVersion` added
+- `creator.publications.ad_code.set`: output `200.data.topPerformerAt` added
+- `public.campaigns.list`: output `200.data[].orgVerified` added
+- `public.campaigns.list`: output `200.data[].headline(clipping).referral` added
+- `public.campaigns.list`: output `200.data[].headline(ambassador).partOf` added
+- `public.campaigns.get`: input `query.locale` added (optional)
+- `public.campaigns.get`: output `200.data.orgVerified` added
+- `public.campaigns.get`: output `200.data.headline(clipping).referral` added
+- `public.campaigns.get`: output `200.data.headline(ambassador).partOf` added
+- `public.campaigns.get`: output `200.data.company.guidelines` added
+- `public.campaigns.get`: output `200.data.brief.angles[](object)` added
+- `public.campaigns.get`: output `200.data.brief.angles[](string)` added
+- `public.campaigns.get`: output `200.data.terms(clipping).controls` added
+- `public.campaigns.get`: output `200.data.terms(clipping).funding(object).autoTopUp.maxPerMonthCents` added
+- `public.campaigns.get`: output `200.data.terms(clipping).onBudgetExhausted` added
+- `public.campaigns.get`: output `200.data.terms(clipping).maxClipsPerDay` added
+- `public.campaigns.get`: output `200.data.terms(clipping).minClipsPerWeek` added
+- `public.campaigns.get`: output `200.data.terms(clipping).creatorReferralBonusCents` added
+- `public.campaigns.get`: output `200.data.terms(clipping).boosts` added
+- `public.campaigns.get`: output `200.data.terms(clipping).pools` added
+- `public.campaigns.get`: output `200.data.terms(clipping).cpmBoost` added
+- `public.campaigns.get`: output `200.data.terms(clipping).payout` added
+- `public.campaigns.get`: output `200.data.upcomingTerms` added
+- `public.campaigns.get`: output `200.data.presentation.sections` added
+- `public.campaigns.get`: output `200.data.presentation.language` added
+- `public.campaigns.get`: output `200.data.presentation.translations` added
+- `public.campaigns.get`: output `200.data.presentation.gallery[](string)` added
+- `public.campaigns.get`: output `200.data.presentation.gallery[](object)` added
+- `public.campaigns.get`: output `200.data.presentation.liveStats` added
+- `public.campaigns.get`: output `200.data.stats` added
+- `public.campaigns.get`: output `200.data.locale` added
+- `public.campaigns.get`: output `200.data.exampleClips` added
+- `public.companies.get`: output `200.data.featuredCampaign.orgVerified` added
+- `public.companies.get`: output `200.data.featuredCampaign.headline(clipping).referral` added
+- `public.companies.get`: output `200.data.featuredCampaign.headline(ambassador).partOf` added
+- `public.companies.get`: output `200.data.featuredCampaigns` added
+- `public.companies.get`: output `200.data.sections` added
+- `public.companies.get`: output `200.data.page` added
+- `public.companies.get`: output `200.data.topCreators` added
+- `public.companies.get`: output `200.data.trust` added
+- `public.companies.get`: output `200.data.campaigns.items[].orgVerified` added
+- `public.companies.get`: output `200.data.campaigns.items[].headline(clipping).referral` added
+- `public.companies.get`: output `200.data.campaigns.items[].headline(ambassador).partOf` added
+
+### Changed
+
+- `campaigns.create`: input `body.brief.angles[]` minLength: 1 → none
+- `campaigns.update`: input `body.brief.angles[]` minLength: 1 → none
+- `campaigns.listing.update`: input `body.gallery[]` maxLength: 2000 → none
+- `webhooks.create`: input `body.events` maxItems: 40 → 50
+- `webhooks.update`: input `body.events` maxItems: 40 → 50
+
 ## 2026-12-14 (breaking)
 
 2 operation(s) added, 0 removed, 24 changed.
