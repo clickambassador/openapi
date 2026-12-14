@@ -7,6 +7,135 @@ tightened, an output field removed, renamed, retyped or made nullable.
 
 <!-- snapshots -->
 
+## 2026-12-14 (breaking)
+
+2 operation(s) added, 0 removed, 24 changed.
+
+### Breaking
+
+- `drafts.list`: output `200.data[].postMatch.ok` can now be null
+- `drafts.get`: output `200.data.postMatch.ok` can now be null
+- `drafts.approve`: output `200.data.postMatch.ok` can now be null
+- `drafts.request_changes`: output `200.data.postMatch.ok` can now be null
+- `drafts.reject`: output `200.data.postMatch.ok` can now be null
+- `sandbox.drafts.submit`: output `201.data.postMatch.ok` can now be null
+- `creator.drafts.list`: output `200.data[].postMatch.ok` can now be null
+- `creator.drafts.submit`: output `201.data.postMatch.ok` can now be null
+- `creator.drafts.get`: output `200.data.postMatch.ok` can now be null
+- `creator.drafts.revise`: output `200.data.postMatch.ok` can now be null
+
+### Worth a look
+
+- `profile.get`: output `200.data.socialAccounts[].ownershipProof` gained value(s): dm_code
+- `profile.update`: output `200.data.socialAccounts[].ownershipProof` gained value(s): dm_code
+- `social_accounts.list`: output `200.data[].ownershipProof` gained value(s): dm_code
+- `social_accounts.add`: output `201.data.ownershipProof` gained value(s): dm_code
+
+### Added
+
+- `social_accounts.message_code.send`: new operation (POST /api/v1/creator/social-accounts/{id}/message-code, creator)
+- `social_accounts.message_code.confirm`: new operation (POST /api/v1/creator/social-accounts/{id}/message-code/confirm, creator)
+- `campaigns.create`: input `body.config(object).countryRateBasis` added (optional)
+- `campaigns.create`: input `body.brief.spokenMentions` added (optional)
+- `campaigns.update`: input `body.config(object).countryRateBasis` added (optional)
+- `campaigns.update`: input `body.brief.spokenMentions` added (optional)
+- `drafts.list`: output `200.data[].checks[].kind` added
+- `drafts.list`: output `200.data[].checks[].value` added
+- `drafts.list`: output `200.data[].checks[].caption` added
+- `drafts.list`: output `200.data[].checks[].transcript` added
+- `drafts.list`: output `200.data[].checks[].atSeconds` added
+- `drafts.list`: output `200.data[].transcript` added
+- `drafts.list`: output `200.data[].postMatch.checks` added
+- `drafts.get`: output `200.data.checks[].kind` added
+- `drafts.get`: output `200.data.checks[].value` added
+- `drafts.get`: output `200.data.checks[].caption` added
+- `drafts.get`: output `200.data.checks[].transcript` added
+- `drafts.get`: output `200.data.checks[].atSeconds` added
+- `drafts.get`: output `200.data.transcript` added
+- `drafts.get`: output `200.data.postMatch.checks` added
+- `drafts.approve`: output `200.data.checks[].kind` added
+- `drafts.approve`: output `200.data.checks[].value` added
+- `drafts.approve`: output `200.data.checks[].caption` added
+- `drafts.approve`: output `200.data.checks[].transcript` added
+- `drafts.approve`: output `200.data.checks[].atSeconds` added
+- `drafts.approve`: output `200.data.transcript` added
+- `drafts.approve`: output `200.data.postMatch.checks` added
+- `drafts.request_changes`: output `200.data.checks[].kind` added
+- `drafts.request_changes`: output `200.data.checks[].value` added
+- `drafts.request_changes`: output `200.data.checks[].caption` added
+- `drafts.request_changes`: output `200.data.checks[].transcript` added
+- `drafts.request_changes`: output `200.data.checks[].atSeconds` added
+- `drafts.request_changes`: output `200.data.transcript` added
+- `drafts.request_changes`: output `200.data.postMatch.checks` added
+- `drafts.reject`: output `200.data.checks[].kind` added
+- `drafts.reject`: output `200.data.checks[].value` added
+- `drafts.reject`: output `200.data.checks[].caption` added
+- `drafts.reject`: output `200.data.checks[].transcript` added
+- `drafts.reject`: output `200.data.checks[].atSeconds` added
+- `drafts.reject`: output `200.data.transcript` added
+- `drafts.reject`: output `200.data.postMatch.checks` added
+- `creators.search`: input `query.verifiedAudience` added (optional)
+- `creators.search`: output `200.data[].audience.asOf` added
+- `webhooks.create`: input `body.events[]` gained value(s): social_account.verification_lapsed
+- `webhooks.update`: input `body.events[]` gained value(s): social_account.verification_lapsed
+- `sandbox.drafts.submit`: output `201.data.checks[].kind` added
+- `sandbox.drafts.submit`: output `201.data.checks[].value` added
+- `sandbox.drafts.submit`: output `201.data.checks[].caption` added
+- `sandbox.drafts.submit`: output `201.data.checks[].transcript` added
+- `sandbox.drafts.submit`: output `201.data.checks[].atSeconds` added
+- `sandbox.drafts.submit`: output `201.data.transcript` added
+- `sandbox.drafts.submit`: output `201.data.postMatch.checks` added
+- `sandbox.publications.submit`: input `body.videoUrl` added (optional)
+- `profile.get`: output `200.data.audience.asOf` added
+- `profile.get`: output `200.data.socialAccounts[].verifyAgainBy` added
+- `profile.get`: output `200.data.socialAccounts[].messageCodeSentAt` added
+- `profile.update`: output `200.data.audience.asOf` added
+- `profile.update`: output `200.data.socialAccounts[].verifyAgainBy` added
+- `profile.update`: output `200.data.socialAccounts[].messageCodeSentAt` added
+- `social_accounts.list`: output `200.data[].verifyAgainBy` added
+- `social_accounts.list`: output `200.data[].messageCodeSentAt` added
+- `social_accounts.add`: output `201.data.verifyAgainBy` added
+- `social_accounts.add`: output `201.data.messageCodeSentAt` added
+- `creator.campaigns.get`: output `200.data.brief.spokenMentions` added
+- `creator.campaigns.get`: output `200.data.terms(clipping).countryRateBasis` added
+- `creator.invitations.get`: output `200.data.campaign.brief.spokenMentions` added
+- `creator.drafts.list`: output `200.data[].checks[].kind` added
+- `creator.drafts.list`: output `200.data[].checks[].value` added
+- `creator.drafts.list`: output `200.data[].checks[].caption` added
+- `creator.drafts.list`: output `200.data[].checks[].transcript` added
+- `creator.drafts.list`: output `200.data[].checks[].atSeconds` added
+- `creator.drafts.list`: output `200.data[].transcript` added
+- `creator.drafts.list`: output `200.data[].postMatch.checks` added
+- `creator.drafts.submit`: output `201.data.checks[].kind` added
+- `creator.drafts.submit`: output `201.data.checks[].value` added
+- `creator.drafts.submit`: output `201.data.checks[].caption` added
+- `creator.drafts.submit`: output `201.data.checks[].transcript` added
+- `creator.drafts.submit`: output `201.data.checks[].atSeconds` added
+- `creator.drafts.submit`: output `201.data.transcript` added
+- `creator.drafts.submit`: output `201.data.postMatch.checks` added
+- `creator.drafts.get`: output `200.data.checks[].kind` added
+- `creator.drafts.get`: output `200.data.checks[].value` added
+- `creator.drafts.get`: output `200.data.checks[].caption` added
+- `creator.drafts.get`: output `200.data.checks[].transcript` added
+- `creator.drafts.get`: output `200.data.checks[].atSeconds` added
+- `creator.drafts.get`: output `200.data.transcript` added
+- `creator.drafts.get`: output `200.data.postMatch.checks` added
+- `creator.drafts.revise`: output `200.data.checks[].kind` added
+- `creator.drafts.revise`: output `200.data.checks[].value` added
+- `creator.drafts.revise`: output `200.data.checks[].caption` added
+- `creator.drafts.revise`: output `200.data.checks[].transcript` added
+- `creator.drafts.revise`: output `200.data.checks[].atSeconds` added
+- `creator.drafts.revise`: output `200.data.transcript` added
+- `creator.drafts.revise`: output `200.data.postMatch.checks` added
+- `public.campaigns.get`: output `200.data.brief.spokenMentions` added
+- `public.campaigns.get`: output `200.data.terms(clipping).countryRateBasis` added
+- `public.creators.get`: output `200.data.audience.asOf` added
+
+### Changed
+
+- `webhooks.create`: input `body.events` maxItems: 39 → 40
+- `webhooks.update`: input `body.events` maxItems: 39 → 40
+
 ## 2026-12-13.3 (breaking)
 
 3 operation(s) added, 0 removed, 34 changed.

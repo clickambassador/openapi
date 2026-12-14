@@ -843,6 +843,12 @@ paths:
                             type: integer
                             exclusiveMinimum: 0
                             maximum: 9007199254740991
+                        countryRateBasis:
+                          description: "Which country cpmCentsByCountry reads. `profile` (the default): the country on the creator's profile. `audience`: the country most of the creator's viewers are in, where a connected account's own analytics say so (audience `verified`); a creator without verified audience figures is paid the platform or base rate, never a country rate on their own word"
+                          type: string
+                          enum:
+                            - profile
+                            - audience
                         budgetShareByPlatform:
                           description: 'The most of the budget, in percent, that publications on a platform may earn, like {"tiktok": 60, "youtube": 40}; platforms not listed have no limit of their own'
                           type: object
@@ -1247,6 +1253,13 @@ paths:
                     requiredMentions:
                       default: []
                       description: Accounts or names every publication must mention
+                      type: array
+                      items:
+                        type: string
+                        minLength: 1
+                    spokenMentions:
+                      default: []
+                      description: Names that must be said out loud in the video, checked against what is heard in a draft
                       type: array
                       items:
                         type: string
@@ -1775,6 +1788,12 @@ paths:
                             type: integer
                             exclusiveMinimum: 0
                             maximum: 9007199254740991
+                        countryRateBasis:
+                          description: "Which country cpmCentsByCountry reads. `profile` (the default): the country on the creator's profile. `audience`: the country most of the creator's viewers are in, where a connected account's own analytics say so (audience `verified`); a creator without verified audience figures is paid the platform or base rate, never a country rate on their own word"
+                          type: string
+                          enum:
+                            - profile
+                            - audience
                         budgetShareByPlatform:
                           description: 'The most of the budget, in percent, that publications on a platform may earn, like {"tiktok": 60, "youtube": 40}; platforms not listed have no limit of their own'
                           type: object
@@ -2179,6 +2198,13 @@ paths:
                     requiredMentions:
                       default: []
                       description: Accounts or names every publication must mention
+                      type: array
+                      items:
+                        type: string
+                        minLength: 1
+                    spokenMentions:
+                      default: []
+                      description: Names that must be said out loud in the video, checked against what is heard in a draft
                       type: array
                       items:
                         type: string
@@ -6734,6 +6760,12 @@ paths:
             type: integer
             minimum: 1
             maximum: 100
+        - name: verifiedAudience
+          in: query
+          required: false
+          schema:
+            description: Only creators whose audience figures were read from a connected account's own analytics (`audience.verified`), not stated by the creator. With audienceCountry, the country filter then runs on verified figures only
+            type: boolean
         - name: language
           in: query
           required: false
@@ -8270,7 +8302,7 @@ paths:
                   description: An https address
                 events:
                   description: Only these event types; all when absent
-                  maxItems: 39
+                  maxItems: 40
                   type: array
                   items:
                     type: string
@@ -8314,6 +8346,7 @@ paths:
                       - fraud.alert_opened
                       - dispute.opened
                       - dispute.resolved
+                      - social_account.verification_lapsed
               required:
                 - url
       responses:
@@ -8381,7 +8414,7 @@ paths:
                   type: string
                   format: uri
                 events:
-                  maxItems: 39
+                  maxItems: 40
                   type: array
                   items:
                     type: string
@@ -8425,6 +8458,7 @@ paths:
                       - fraud.alert_opened
                       - dispute.opened
                       - dispute.resolved
+                      - social_account.verification_lapsed
                 enabled:
                   type: boolean
       responses:
@@ -8989,7 +9023,7 @@ paths:
                 url:
                   type: string
                   format: uri
-                  description: "Any address: nothing is fetched"
+                  description: "Any address. Where it is a video file at a public https address, it is fetched once: its frames are kept to compare the post with, and what is said in it is checked against the brief"
                 caption:
                   type: string
                   maxLength: 5000
@@ -9092,6 +9126,10 @@ paths:
                   description: The approved draft this clip was made from; when absent, the creator's newest approved draft without a post is used
                   type: string
                   format: uuid
+                videoUrl:
+                  description: "The video as it was posted, a file at a public https address: its frames and what is said in it are compared with the approved draft (`postMatch` on the draft). Post a different video than the approved one to see the clip held"
+                  type: string
+                  format: uri
               required:
                 - campaignId
                 - creatorId
@@ -13209,6 +13247,134 @@ paths:
           schema:
             type: string
         - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "200":
+          description: Success
+          headers:
+            RateLimit-Limit:
+              $ref: "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              $ref: "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              $ref: "#/components/headers/RateLimit-Reset"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      verified:
+                        type: boolean
+                    required:
+                      - verified
+                    additionalProperties: false
+                required:
+                  - data
+                additionalProperties: false
+        "429":
+          $ref: "#/components/responses/Error"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/creator/social-accounts/{id}/message-code:
+    post:
+      operationId: social_accounts.message_code.send
+      summary: Send a code to the account as a direct message
+      description: "Sends a code to the account as a direct message from Click Ambassador's own account on that platform (Instagram today); the creator reads it there and gives it to social_accounts.message_code.confirm. It arrives within a few minutes and may land in message requests. The code is never returned here. A new one can be sent every two minutes (429 before that), and it lasts 30 minutes. Platforms where no message can be sent answer 422 `unsupported`: use the bio code or sign-in."
+      tags:
+        - creator
+        - social_accounts
+      security:
+        - apiToken:
+            - profile:write
+      x-ca-audience: creator
+      x-ca-scopes:
+        - profile:write
+      x-ca-flags:
+        mutates: true
+        idempotent: false
+        destructive: false
+        moneyMovement: false
+      x-ca-dry-run: false
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/IdempotencyKey"
+      responses:
+        "200":
+          description: Success
+          headers:
+            RateLimit-Limit:
+              $ref: "#/components/headers/RateLimit-Limit"
+            RateLimit-Remaining:
+              $ref: "#/components/headers/RateLimit-Remaining"
+            RateLimit-Reset:
+              $ref: "#/components/headers/RateLimit-Reset"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      sent:
+                        type: boolean
+                        const: true
+                    required:
+                      - sent
+                    additionalProperties: false
+                required:
+                  - data
+                additionalProperties: false
+        "429":
+          $ref: "#/components/responses/Error"
+        default:
+          $ref: "#/components/responses/Error"
+  /api/v1/creator/social-accounts/{id}/message-code/confirm:
+    post:
+      operationId: social_accounts.message_code.confirm
+      summary: Confirm the code received by direct message
+      description: "`verified: true` proves the account is the creator's (`ownershipProof: dm_code`); the follower count stays self-reported. `false` means the code is wrong; five wrong tries void it and a new one must be sent."
+      tags:
+        - creator
+        - social_accounts
+      security:
+        - apiToken:
+            - profile:write
+      x-ca-audience: creator
+      x-ca-scopes:
+        - profile:write
+      x-ca-flags:
+        mutates: true
+        idempotent: true
+        destructive: false
+        moneyMovement: false
+      x-ca-dry-run: false
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code:
+                  type: string
+                  minLength: 1
+                  maxLength: 40
+              required:
+                - code
       responses:
         "200":
           description: Success
@@ -18517,6 +18683,7 @@ paths:
                       - conversion.new
                       - payout.sent
                       - payout.failed
+                      - social_account.verify_again
                       - order.update
                       - review.received
                       - dispute.opened
@@ -20281,11 +20448,66 @@ components:
                 type: string
               ok:
                 type: boolean
+              kind:
+                type: string
+                enum:
+                  - mention
+                  - spoken
+                  - hashtag
+                  - disclosure
+                  - claim
+                  - length
+                  - frame
+              value:
+                description: The mention, hashtag, disclosure or claim the rule is about
+                type: string
+              caption:
+                description: Whether it is written in the caption or hashtags
+                type: boolean
+              transcript:
+                description: Whether it is said in the video; null when the video could not be heard (the draft is not a video file, or it has no sound)
+                type:
+                  - boolean
+                  - "null"
+              atSeconds:
+                description: Where in the video it is said
+                type: number
             required:
               - rule
               - ok
             additionalProperties: false
-          description: "The current version against the brief: mentions, hashtags, disclosure, prohibited claims (word for word, and by meaning where a reader is configured), length and frame"
+          description: "The current version against the brief: mentions (written or said), `spokenMentions` (must be said), hashtags, disclosure, prohibited claims (in the caption and in what is said, word for word, and by meaning where the organization saved an AI key), length and frame"
+        transcript:
+          anyOf:
+            - type: object
+              properties:
+                language:
+                  type: string
+                text:
+                  type: string
+                segments:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      start:
+                        type: number
+                      end:
+                        type: number
+                      text:
+                        type: string
+                    required:
+                      - start
+                      - end
+                      - text
+                    additionalProperties: false
+              required:
+                - language
+                - text
+                - segments
+              additionalProperties: false
+            - type: "null"
+          description: What is said in the current version's video, heard by our own speech-to-text; `text` is empty when nobody speaks. Null when the draft is not a video file at a public https address (a page that plays it cannot be heard)
         publicationId:
           anyOf:
             - type: string
@@ -20299,25 +20521,126 @@ components:
                   type: string
                   format: date-time
                 ok:
-                  type: boolean
+                  description: False when a check failed, true when every check that ran passed, null when none could run
+                  type:
+                    - boolean
+                    - "null"
                 problems:
                   type: array
                   items:
                     type: string
                 frames:
-                  description: "The video itself, where the platform publishes pictures of it (YouTube): `match` when those pictures are moments of the approved draft, `differ` when they are not (a problem), `unread` when the draft is a link to a page and not a video file; absent where the platform gives no pictures"
+                  description: "The `video` check in one word; `unread`: the draft is a link to a page and not a video file"
                   type: string
                   enum:
                     - match
                     - differ
                     - unread
+                checks:
+                  description: "Each comparison. `ok: null` with a `reason` means it could not run (`platform_does_not_expose_text`, `platform_does_not_expose_length`, `platform_does_not_expose_media`, `draft_is_not_a_video_file`, `draft_does_not_state_its_length`, `could_not_be_heard`, `no_speech`): never a pass. `video`: `stills_phash` compares the pictures a platform publishes of the video (YouTube) with the draft's frames, `frame_phash` the posted file itself (sandbox `videoUrl`). `audio`: `transcript` compares what is said, where the posted file can be heard"
+                  type: object
+                  properties:
+                    hashtags:
+                      type: object
+                      properties:
+                        ok:
+                          type:
+                            - boolean
+                            - "null"
+                        reason:
+                          type: string
+                        similarity:
+                          type: number
+                        method:
+                          type: string
+                        threshold:
+                          type: number
+                        draftSeconds:
+                          type: number
+                        postSeconds:
+                          type: number
+                      required:
+                        - ok
+                      additionalProperties: false
+                    length:
+                      type: object
+                      properties:
+                        ok:
+                          type:
+                            - boolean
+                            - "null"
+                        reason:
+                          type: string
+                        similarity:
+                          type: number
+                        method:
+                          type: string
+                        threshold:
+                          type: number
+                        draftSeconds:
+                          type: number
+                        postSeconds:
+                          type: number
+                      required:
+                        - ok
+                      additionalProperties: false
+                    video:
+                      type: object
+                      properties:
+                        ok:
+                          type:
+                            - boolean
+                            - "null"
+                        reason:
+                          type: string
+                        similarity:
+                          type: number
+                        method:
+                          type: string
+                        threshold:
+                          type: number
+                        draftSeconds:
+                          type: number
+                        postSeconds:
+                          type: number
+                      required:
+                        - ok
+                      additionalProperties: false
+                    audio:
+                      type: object
+                      properties:
+                        ok:
+                          type:
+                            - boolean
+                            - "null"
+                        reason:
+                          type: string
+                        similarity:
+                          type: number
+                        method:
+                          type: string
+                        threshold:
+                          type: number
+                        draftSeconds:
+                          type: number
+                        postSeconds:
+                          type: number
+                      required:
+                        - ok
+                      additionalProperties: false
+                  required:
+                    - hashtags
+                    - length
+                    - video
+                    - audio
+                  additionalProperties: false
               required:
                 - checkedAt
                 - ok
                 - problems
               additionalProperties: false
             - type: "null"
-          description: "The published post compared with this draft (hashtags, length), where the platform lets the post be read; null until then. Not ok: the publication waits for a reviewer and earns nothing meanwhile"
+          description: "The published post compared with this draft, once; null until then. `ok: false`: the publication waits for a reviewer and earns nothing meanwhile (fraud alert `draft_mismatch`)"
         submittedAt:
           type: string
           format: date-time
@@ -20344,6 +20667,7 @@ components:
         - status
         - rounds
         - checks
+        - transcript
         - publicationId
         - postMatch
         - submittedAt
@@ -21559,6 +21883,9 @@ components:
                   description: "Present when the figures were read from that platform's own analytics of the creator's connected account; absent: stated by the creator"
                   type: string
                   const: youtube
+                asOf:
+                  description: "With `verified`: the day (YYYY-MM-DD) the figures were read; they are read again every week"
+                  type: string
                 ageGroup:
                   description: The largest age group
                   type: string
@@ -23752,6 +24079,9 @@ components:
                   description: "Present when the figures were read from that platform's own analytics of the creator's connected account; absent: stated by the creator"
                   type: string
                   const: youtube
+                asOf:
+                  description: "With `verified`: the day (YYYY-MM-DD) the figures were read; they are read again every week"
+                  type: string
                 ageGroup:
                   description: The largest age group
                   type: string
@@ -23886,11 +24216,24 @@ components:
             - oauth
             - bio_code
             - manual
+            - dm_code
         verificationCode:
           description: The code to paste into the account's public bio, once verification was started
           type:
             - string
             - "null"
+        verifyAgainBy:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: "null"
+          description: "A proof by code lasts 90 days: after this the account is unverified until proven again. Null for sign-in and unverified accounts"
+        messageCodeSentAt:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: "null"
+          description: When a code was last sent to the account by direct message; null when none is waiting
         createdAt:
           type: string
           format: date-time
@@ -23907,6 +24250,8 @@ components:
         - ownershipVerified
         - ownershipProof
         - verificationCode
+        - verifyAgainBy
+        - messageCodeSentAt
         - createdAt
         - oauthConnected
       additionalProperties: false
@@ -24965,6 +25310,13 @@ components:
                   items:
                     type: string
                     minLength: 1
+                spokenMentions:
+                  default: []
+                  description: Names that must be said out loud in the video, checked against what is heard in a draft
+                  type: array
+                  items:
+                    type: string
+                    minLength: 1
                 hashtags:
                   default: []
                   description: Hashtags every publication must carry
@@ -25045,6 +25397,7 @@ components:
               required:
                 - objective
                 - requiredMentions
+                - spokenMentions
                 - hashtags
                 - prohibitedClaims
                 - angles
@@ -25223,6 +25576,12 @@ components:
                       additionalProperties:
                         type: integer
                         exclusiveMinimum: 0
+                    countryRateBasis:
+                      description: "Which country cpmCentsByCountry reads. `profile` (the default): the country on the creator's profile. `audience`: the country most of the creator's viewers are in, where a connected account's own analytics say so (audience `verified`); a creator without verified audience figures is paid the platform or base rate, never a country rate on their own word"
+                      type: string
+                      enum:
+                        - profile
+                        - audience
                     budgetShareByPlatform:
                       description: 'The most of the budget, in percent, that publications on a platform may earn, like {"tiktok": 60, "youtube": 40}; platforms not listed have no limit of their own'
                       type: object
@@ -25627,6 +25986,13 @@ components:
                       items:
                         type: string
                         minLength: 1
+                    spokenMentions:
+                      default: []
+                      description: Names that must be said out loud in the video, checked against what is heard in a draft
+                      type: array
+                      items:
+                        type: string
+                        minLength: 1
                     hashtags:
                       default: []
                       description: Hashtags every publication must carry
@@ -25707,6 +26073,7 @@ components:
                   required:
                     - objective
                     - requiredMentions
+                    - spokenMentions
                     - hashtags
                     - prohibitedClaims
                     - angles
@@ -26163,11 +26530,66 @@ components:
                 type: string
               ok:
                 type: boolean
+              kind:
+                type: string
+                enum:
+                  - mention
+                  - spoken
+                  - hashtag
+                  - disclosure
+                  - claim
+                  - length
+                  - frame
+              value:
+                description: The mention, hashtag, disclosure or claim the rule is about
+                type: string
+              caption:
+                description: Whether it is written in the caption or hashtags
+                type: boolean
+              transcript:
+                description: Whether it is said in the video; null when the video could not be heard (the draft is not a video file, or it has no sound)
+                type:
+                  - boolean
+                  - "null"
+              atSeconds:
+                description: Where in the video it is said
+                type: number
             required:
               - rule
               - ok
             additionalProperties: false
-          description: The current version against the brief; fix what is not ok before the reviewer has to ask
+          description: "The current version against the brief: mentions (written or said), `spokenMentions` (must be said), hashtags, disclosure, prohibited claims (in the caption and in what is said, word for word, and by meaning where the organization saved an AI key), length and frame"
+        transcript:
+          anyOf:
+            - type: object
+              properties:
+                language:
+                  type: string
+                text:
+                  type: string
+                segments:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      start:
+                        type: number
+                      end:
+                        type: number
+                      text:
+                        type: string
+                    required:
+                      - start
+                      - end
+                      - text
+                    additionalProperties: false
+              required:
+                - language
+                - text
+                - segments
+              additionalProperties: false
+            - type: "null"
+          description: What is said in the current version's video, heard by our own speech-to-text; `text` is empty when nobody speaks. Null when the draft is not a video file at a public https address (a page that plays it cannot be heard)
         publicationId:
           anyOf:
             - type: string
@@ -26181,25 +26603,126 @@ components:
                   type: string
                   format: date-time
                 ok:
-                  type: boolean
+                  description: False when a check failed, true when every check that ran passed, null when none could run
+                  type:
+                    - boolean
+                    - "null"
                 problems:
                   type: array
                   items:
                     type: string
                 frames:
-                  description: "The video itself, where the platform publishes pictures of it (YouTube): `match` when those pictures are moments of the approved draft, `differ` when they are not (a problem), `unread` when the draft is a link to a page and not a video file; absent where the platform gives no pictures"
+                  description: "The `video` check in one word; `unread`: the draft is a link to a page and not a video file"
                   type: string
                   enum:
                     - match
                     - differ
                     - unread
+                checks:
+                  description: "Each comparison. `ok: null` with a `reason` means it could not run (`platform_does_not_expose_text`, `platform_does_not_expose_length`, `platform_does_not_expose_media`, `draft_is_not_a_video_file`, `draft_does_not_state_its_length`, `could_not_be_heard`, `no_speech`): never a pass. `video`: `stills_phash` compares the pictures a platform publishes of the video (YouTube) with the draft's frames, `frame_phash` the posted file itself (sandbox `videoUrl`). `audio`: `transcript` compares what is said, where the posted file can be heard"
+                  type: object
+                  properties:
+                    hashtags:
+                      type: object
+                      properties:
+                        ok:
+                          type:
+                            - boolean
+                            - "null"
+                        reason:
+                          type: string
+                        similarity:
+                          type: number
+                        method:
+                          type: string
+                        threshold:
+                          type: number
+                        draftSeconds:
+                          type: number
+                        postSeconds:
+                          type: number
+                      required:
+                        - ok
+                      additionalProperties: false
+                    length:
+                      type: object
+                      properties:
+                        ok:
+                          type:
+                            - boolean
+                            - "null"
+                        reason:
+                          type: string
+                        similarity:
+                          type: number
+                        method:
+                          type: string
+                        threshold:
+                          type: number
+                        draftSeconds:
+                          type: number
+                        postSeconds:
+                          type: number
+                      required:
+                        - ok
+                      additionalProperties: false
+                    video:
+                      type: object
+                      properties:
+                        ok:
+                          type:
+                            - boolean
+                            - "null"
+                        reason:
+                          type: string
+                        similarity:
+                          type: number
+                        method:
+                          type: string
+                        threshold:
+                          type: number
+                        draftSeconds:
+                          type: number
+                        postSeconds:
+                          type: number
+                      required:
+                        - ok
+                      additionalProperties: false
+                    audio:
+                      type: object
+                      properties:
+                        ok:
+                          type:
+                            - boolean
+                            - "null"
+                        reason:
+                          type: string
+                        similarity:
+                          type: number
+                        method:
+                          type: string
+                        threshold:
+                          type: number
+                        draftSeconds:
+                          type: number
+                        postSeconds:
+                          type: number
+                      required:
+                        - ok
+                      additionalProperties: false
+                  required:
+                    - hashtags
+                    - length
+                    - video
+                    - audio
+                  additionalProperties: false
               required:
                 - checkedAt
                 - ok
                 - problems
               additionalProperties: false
             - type: "null"
-          description: "The published post compared with this draft (hashtags, length), where the platform lets the post be read; null until then. Not ok: the publication waits for a reviewer and earns nothing meanwhile"
+          description: "The published post compared with this draft, once; null until then. `ok: false`: the publication waits for a reviewer and earns nothing meanwhile (fraud alert `draft_mismatch`)"
         submittedAt:
           type: string
           format: date-time
@@ -26226,6 +26749,7 @@ components:
         - status
         - rounds
         - checks
+        - transcript
         - publicationId
         - postMatch
         - submittedAt
@@ -27678,6 +28202,13 @@ components:
                   items:
                     type: string
                     minLength: 1
+                spokenMentions:
+                  default: []
+                  description: Names that must be said out loud in the video, checked against what is heard in a draft
+                  type: array
+                  items:
+                    type: string
+                    minLength: 1
                 hashtags:
                   default: []
                   description: Hashtags every publication must carry
@@ -27758,6 +28289,7 @@ components:
               required:
                 - objective
                 - requiredMentions
+                - spokenMentions
                 - hashtags
                 - prohibitedClaims
                 - angles
@@ -27936,6 +28468,12 @@ components:
                       additionalProperties:
                         type: integer
                         exclusiveMinimum: 0
+                    countryRateBasis:
+                      description: "Which country cpmCentsByCountry reads. `profile` (the default): the country on the creator's profile. `audience`: the country most of the creator's viewers are in, where a connected account's own analytics say so (audience `verified`); a creator without verified audience figures is paid the platform or base rate, never a country rate on their own word"
+                      type: string
+                      enum:
+                        - profile
+                        - audience
                     budgetShareByPlatform:
                       description: 'The most of the budget, in percent, that publications on a platform may earn, like {"tiktok": 60, "youtube": 40}; platforms not listed have no limit of their own'
                       type: object
@@ -28602,6 +29140,9 @@ components:
                   description: "Present when the figures were read from that platform's own analytics of the creator's connected account; absent: stated by the creator"
                   type: string
                   const: youtube
+                asOf:
+                  description: "With `verified`: the day (YYYY-MM-DD) the figures were read; they are read again every week"
+                  type: string
                 ageGroup:
                   description: The largest age group
                   type: string

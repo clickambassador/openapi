@@ -2585,6 +2585,40 @@
       "public": false
     },
     {
+      "id": "social_accounts.message_code.send",
+      "audience": "creator",
+      "area": "social_accounts",
+      "scope": "profile:write",
+      "method": "POST",
+      "path": "/api/v1/creator/social-accounts/{id}/message-code",
+      "summary": "Send a code to the account as a direct message",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "social_accounts.message_code.confirm",
+      "audience": "creator",
+      "area": "social_accounts",
+      "scope": "profile:write",
+      "method": "POST",
+      "path": "/api/v1/creator/social-accounts/{id}/message-code/confirm",
+      "summary": "Confirm the code received by direct message",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
       "id": "social_accounts.connect.start",
       "audience": "creator",
       "area": "social_accounts",
