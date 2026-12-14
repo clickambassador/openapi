@@ -7,6 +7,17 @@ tightened, an output field removed, renamed, retyped or made nullable.
 
 <!-- snapshots -->
 
+## 2026-12-14.4
+
+0 operation(s) added, 0 removed, 4 changed.
+
+### Worth a look
+
+- `creators.search`: output `200.data[].audience.verified` gained value(s): manual
+- `profile.get`: output `200.data.audience.verified` gained value(s): manual
+- `profile.update`: output `200.data.audience.verified` gained value(s): manual
+- `public.creators.get`: output `200.data.audience.verified` gained value(s): manual
+
 ## 2026-12-14.3 (breaking)
 
 2 operation(s) added, 3 removed, 56 changed.

@@ -52764,9 +52764,12 @@
                     }
                   },
                   "verified": {
-                    "description": "Present on figures read from the creator's YouTube channel analytics earlier (no longer done, so never newly set); absent: stated by the creator",
+                    "description": "Present when the figures were checked: `manual` by Click Ambassador against the creator's own platform analytics, `youtube` read from YouTube channel analytics earlier. Absent on self-reported figures.",
                     "type": "string",
-                    "const": "youtube"
+                    "enum": [
+                      "youtube",
+                      "manual"
+                    ]
                   },
                   "asOf": {
                     "description": "With `verified`: the day (YYYY-MM-DD) the figures were read; they are read again every week",
@@ -56937,9 +56940,12 @@
                     }
                   },
                   "verified": {
-                    "description": "Present on figures read from the creator's YouTube channel analytics earlier (no longer done, so never newly set); absent: stated by the creator",
+                    "description": "Present when the figures were checked: `manual` by Click Ambassador against the creator's own platform analytics, `youtube` read from YouTube channel analytics earlier. Absent on self-reported figures.",
                     "type": "string",
-                    "const": "youtube"
+                    "enum": [
+                      "youtube",
+                      "manual"
+                    ]
                   },
                   "asOf": {
                     "description": "With `verified`: the day (YYYY-MM-DD) the figures were read; they are read again every week",
@@ -66608,9 +66614,12 @@
                     }
                   },
                   "verified": {
-                    "description": "Present on figures read from the creator's YouTube channel analytics earlier (no longer done, so never newly set); absent: stated by the creator",
+                    "description": "Present when the figures were checked: `manual` by Click Ambassador against the creator's own platform analytics, `youtube` read from YouTube channel analytics earlier. Absent on self-reported figures.",
                     "type": "string",
-                    "const": "youtube"
+                    "enum": [
+                      "youtube",
+                      "manual"
+                    ]
                   },
                   "asOf": {
                     "description": "With `verified`: the day (YYYY-MM-DD) the figures were read; they are read again every week",
