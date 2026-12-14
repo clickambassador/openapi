@@ -7,6 +7,852 @@ tightened, an output field removed, renamed, retyped or made nullable.
 
 <!-- snapshots -->
 
+## 2026-12-14.3 (breaking)
+
+2 operation(s) added, 3 removed, 56 changed.
+
+### Breaking
+
+- `social_accounts.message_code.send`: operation removed (POST /api/v1/creator/social-accounts/{id}/message-code)
+- `social_accounts.message_code.confirm`: operation removed (POST /api/v1/creator/social-accounts/{id}/message-code/confirm)
+- `social_accounts.connect.start`: operation removed (POST /api/v1/creator/social-accounts/connect)
+- `organizations.list`: output `200.data[].page` changed type: any → object
+- `organizations.list`: output `200.data[].verification` changed type: any → object
+- `organizations.create`: output `201.data.page` changed type: any → object
+- `organizations.create`: output `201.data.verification` changed type: any → object
+- `campaigns.create`: output `201.data.eligibility{}` removed
+- `campaigns.create`: output `201.data.config{}` removed
+- `campaigns.create`: output `201.data.brief{}` removed
+- `campaigns.create`: output `201.data.presentation{}` removed
+- `campaigns.create`: output `201.data.config` changed type: object → anyOf
+- `campaigns.get`: output `200.data.campaign.eligibility{}` removed
+- `campaigns.get`: output `200.data.campaign.config{}` removed
+- `campaigns.get`: output `200.data.campaign.brief{}` removed
+- `campaigns.get`: output `200.data.campaign.presentation{}` removed
+- `campaigns.get`: output `200.data.campaign.config` changed type: object → anyOf
+- `campaigns.update`: output `200.data.eligibility{}` removed
+- `campaigns.update`: output `200.data.config{}` removed
+- `campaigns.update`: output `200.data.brief{}` removed
+- `campaigns.update`: output `200.data.presentation{}` removed
+- `campaigns.update`: output `200.data.config` changed type: object → anyOf
+- `campaigns.diff`: output `200.data.changes[].from(object){}` changed type: any → anyOf
+- `campaigns.diff`: output `200.data.changes[].from(object){}` can now be null
+- `campaigns.diff`: output `200.data.changes[].from(array)[](object){}` changed type: any → anyOf
+- `campaigns.diff`: output `200.data.changes[].from(array)[](object){}` can now be null
+- `campaigns.diff`: output `200.data.changes[].to(object){}` changed type: any → anyOf
+- `campaigns.diff`: output `200.data.changes[].to(object){}` can now be null
+- `campaigns.diff`: output `200.data.changes[].to(array)[](object){}` changed type: any → anyOf
+- `campaigns.diff`: output `200.data.changes[].to(array)[](object){}` can now be null
+- `campaigns.publish`: output `200.data.eligibility{}` removed
+- `campaigns.publish`: output `200.data.config{}` removed
+- `campaigns.publish`: output `200.data.brief{}` removed
+- `campaigns.publish`: output `200.data.presentation{}` removed
+- `campaigns.publish`: output `200.data.config` changed type: object → anyOf
+- `campaigns.pause`: output `200.data.eligibility{}` removed
+- `campaigns.pause`: output `200.data.config{}` removed
+- `campaigns.pause`: output `200.data.brief{}` removed
+- `campaigns.pause`: output `200.data.presentation{}` removed
+- `campaigns.pause`: output `200.data.config` changed type: object → anyOf
+- `campaigns.terms.list`: output `200.data[].config{}` removed
+- `campaigns.terms.list`: output `200.data[].config` changed type: object → anyOf
+- `campaigns.terms.list`: output `200.data[].changes{}.from(object){}` changed type: any → anyOf
+- `campaigns.terms.list`: output `200.data[].changes{}.from(object){}` can now be null
+- `campaigns.terms.list`: output `200.data[].changes{}.from(array)[]{}` changed type: any → anyOf
+- `campaigns.terms.list`: output `200.data[].changes{}.from(array)[]{}` can now be null
+- `campaigns.terms.list`: output `200.data[].changes{}.to(object){}` changed type: any → anyOf
+- `campaigns.terms.list`: output `200.data[].changes{}.to(object){}` can now be null
+- `campaigns.terms.list`: output `200.data[].changes{}.to(array)[]{}` changed type: any → anyOf
+- `campaigns.terms.list`: output `200.data[].changes{}.to(array)[]{}` can now be null
+- `campaigns.terms.update`: output `201.data.config{}` removed
+- `campaigns.terms.update`: output `201.data.config` changed type: object → anyOf
+- `campaigns.terms.update`: output `201.data.changes{}.from(object){}` changed type: any → anyOf
+- `campaigns.terms.update`: output `201.data.changes{}.from(object){}` can now be null
+- `campaigns.terms.update`: output `201.data.changes{}.from(array)[]{}` changed type: any → anyOf
+- `campaigns.terms.update`: output `201.data.changes{}.from(array)[]{}` can now be null
+- `campaigns.terms.update`: output `201.data.changes{}.to(object){}` changed type: any → anyOf
+- `campaigns.terms.update`: output `201.data.changes{}.to(object){}` can now be null
+- `campaigns.terms.update`: output `201.data.changes{}.to(array)[]{}` changed type: any → anyOf
+- `campaigns.terms.update`: output `201.data.changes{}.to(array)[]{}` can now be null
+- `campaigns.referral.link`: output `200.data.eligibility{}` removed
+- `campaigns.referral.link`: output `200.data.config{}` removed
+- `campaigns.referral.link`: output `200.data.brief{}` removed
+- `campaigns.referral.link`: output `200.data.presentation{}` removed
+- `campaigns.referral.link`: output `200.data.config` changed type: object → anyOf
+- `campaigns.resume`: output `200.data.eligibility{}` removed
+- `campaigns.resume`: output `200.data.config{}` removed
+- `campaigns.resume`: output `200.data.brief{}` removed
+- `campaigns.resume`: output `200.data.presentation{}` removed
+- `campaigns.resume`: output `200.data.config` changed type: object → anyOf
+- `campaigns.complete`: output `200.data.eligibility{}` removed
+- `campaigns.complete`: output `200.data.config{}` removed
+- `campaigns.complete`: output `200.data.brief{}` removed
+- `campaigns.complete`: output `200.data.presentation{}` removed
+- `campaigns.complete`: output `200.data.config` changed type: object → anyOf
+- `campaigns.cancel`: output `200.data.eligibility{}` removed
+- `campaigns.cancel`: output `200.data.config{}` removed
+- `campaigns.cancel`: output `200.data.brief{}` removed
+- `campaigns.cancel`: output `200.data.presentation{}` removed
+- `campaigns.cancel`: output `200.data.config` changed type: object → anyOf
+- `campaigns.clone`: output `201.data.eligibility{}` removed
+- `campaigns.clone`: output `201.data.config{}` removed
+- `campaigns.clone`: output `201.data.brief{}` removed
+- `campaigns.clone`: output `201.data.presentation{}` removed
+- `campaigns.clone`: output `201.data.config` changed type: object → anyOf
+- `campaigns.archive`: output `200.data.eligibility{}` removed
+- `campaigns.archive`: output `200.data.config{}` removed
+- `campaigns.archive`: output `200.data.brief{}` removed
+- `campaigns.archive`: output `200.data.presentation{}` removed
+- `campaigns.archive`: output `200.data.config` changed type: object → anyOf
+- `participations.list`: output `200.data[].participation.compensationOverride{}` changed type: any → anyOf
+- `participations.list`: output `200.data[].participation.compensationOverride{}` can now be null
+- `participations.approve`: output `200.data.compensationOverride{}` changed type: any → anyOf
+- `participations.approve`: output `200.data.compensationOverride{}` can now be null
+- `participations.reject`: output `200.data.compensationOverride{}` changed type: any → anyOf
+- `participations.reject`: output `200.data.compensationOverride{}` can now be null
+- `participations.suspend`: output `200.data.compensationOverride{}` changed type: any → anyOf
+- `participations.suspend`: output `200.data.compensationOverride{}` can now be null
+- `participations.reinstate`: output `200.data.compensationOverride{}` changed type: any → anyOf
+- `participations.reinstate`: output `200.data.compensationOverride{}` can now be null
+- `participations.complete`: output `200.data.compensationOverride{}` changed type: any → anyOf
+- `participations.complete`: output `200.data.compensationOverride{}` can now be null
+- `participations.shortlist.set`: output `200.data.compensationOverride{}` changed type: any → anyOf
+- `participations.shortlist.set`: output `200.data.compensationOverride{}` can now be null
+- `participations.tags.set`: output `200.data.compensationOverride{}` changed type: any → anyOf
+- `participations.tags.set`: output `200.data.compensationOverride{}` can now be null
+- `participations.terms.set`: output `200.data.compensationOverride{}` changed type: any → anyOf
+- `participations.terms.set`: output `200.data.compensationOverride{}` can now be null
+- `rate_cards.list`: output `200.data[].terms{}` changed type: any → anyOf
+- `rate_cards.list`: output `200.data[].terms{}` can now be null
+- `rate_cards.save`: new required input `body.terms{}(string)`
+- `rate_cards.save`: new required input `body.terms{}(number)`
+- `rate_cards.save`: new required input `body.terms{}(boolean)`
+- `rate_cards.save`: new required input `body.terms{}(array)`
+- `rate_cards.save`: new required input `body.terms{}(object)`
+- `rate_cards.save`: input `body.terms{}` changed type: any → anyOf
+- `rate_cards.save`: output `200.data[].terms{}` changed type: any → anyOf
+- `rate_cards.save`: output `200.data[].terms{}` can now be null
+- `rate_cards.delete`: output `200.data[].terms{}` changed type: any → anyOf
+- `rate_cards.delete`: output `200.data[].terms{}` can now be null
+- `sandbox.join`: output `200.data.compensationOverride{}` changed type: any → anyOf
+- `sandbox.join`: output `200.data.compensationOverride{}` can now be null
+- `organization.verification.start`: input `query.dry_run` removed
+- `profile.get`: output `200.data.socialAccounts[].messageCodeSentAt` removed
+- `profile.get`: output `200.data.socialAccounts[].oauthConnected` removed
+- `profile.update`: output `200.data.socialAccounts[].messageCodeSentAt` removed
+- `profile.update`: output `200.data.socialAccounts[].oauthConnected` removed
+- `social_accounts.list`: output `200.data[].messageCodeSentAt` removed
+- `social_accounts.list`: output `200.data[].oauthConnected` removed
+- `social_accounts.add`: output `201.data.messageCodeSentAt` removed
+- `social_accounts.add`: output `201.data.oauthConnected` removed
+- `creator.campaigns.list`: output `200.data[].participation.compensationOverride` changed type: any → anyOf
+- `creator.campaigns.list`: output `200.data[].participation.compensationOverride` can now be null
+- `creator.campaigns.get`: output `200.data.upcomingTerms.changes{}.from` changed type: any → anyOf
+- `creator.campaigns.get`: output `200.data.upcomingTerms.changes{}.from` can now be null
+- `creator.campaigns.get`: output `200.data.upcomingTerms.changes{}.to` changed type: any → anyOf
+- `creator.campaigns.get`: output `200.data.upcomingTerms.changes{}.to` can now be null
+- `creator.campaigns.get`: output `200.data.participation.compensationOverride` changed type: any → anyOf
+- `creator.campaigns.get`: output `200.data.participation.compensationOverride` can now be null
+- `creator.campaigns.join`: output `200.data.compensationOverride` changed type: any → anyOf
+- `creator.campaigns.join`: output `200.data.compensationOverride` can now be null
+- `creator.participations.withdraw`: output `200.data.compensationOverride` changed type: any → anyOf
+- `creator.participations.withdraw`: output `200.data.compensationOverride` can now be null
+- `creator.invitations.accept`: output `200.data.compensationOverride` changed type: any → anyOf
+- `creator.invitations.accept`: output `200.data.compensationOverride` can now be null
+- `public.campaigns.get`: output `200.data.upcomingTerms.changes{}.from` changed type: any → anyOf
+- `public.campaigns.get`: output `200.data.upcomingTerms.changes{}.from` can now be null
+- `public.campaigns.get`: output `200.data.upcomingTerms.changes{}.to` changed type: any → anyOf
+- `public.campaigns.get`: output `200.data.upcomingTerms.changes{}.to` can now be null
+
+### Added
+
+- `exports.bigquery.set`: new operation (PUT /api/v1/exports/bigquery, business)
+- `exports.bigquery.remove`: new operation (DELETE /api/v1/exports/bigquery, business)
+- `organizations.list`: output `200.data[].page.sections` added
+- `organizations.list`: output `200.data[].page.about` added
+- `organizations.list`: output `200.data[].page.values` added
+- `organizations.list`: output `200.data[].page.faq` added
+- `organizations.list`: output `200.data[].page.gallery` added
+- `organizations.list`: output `200.data[].page.press` added
+- `organizations.list`: output `200.data[].page.contact` added
+- `organizations.list`: output `200.data[].page.featuredCampaignIds` added
+- `organizations.list`: output `200.data[].page.stats` added
+- `organizations.list`: output `200.data[].page.videoUrl` added
+- `organizations.list`: output `200.data[].page.secondaryColor` added
+- `organizations.list`: output `200.data[].page.logoDarkUrl` added
+- `organizations.list`: output `200.data[].page.coverFocus` added
+- `organizations.list`: output `200.data[].page.coverMobileUrl` added
+- `organizations.list`: output `200.data[].page.theme` added
+- `organizations.list`: output `200.data[].page.seo` added
+- `organizations.list`: output `200.data[].page.guidelines` added
+- `organizations.list`: output `200.data[].verification.method` added
+- `organizations.list`: output `200.data[].verification.domain` added
+- `organizations.list`: output `200.data[].verification.token` added
+- `organizations.create`: output `201.data.page.sections` added
+- `organizations.create`: output `201.data.page.about` added
+- `organizations.create`: output `201.data.page.values` added
+- `organizations.create`: output `201.data.page.faq` added
+- `organizations.create`: output `201.data.page.gallery` added
+- `organizations.create`: output `201.data.page.press` added
+- `organizations.create`: output `201.data.page.contact` added
+- `organizations.create`: output `201.data.page.featuredCampaignIds` added
+- `organizations.create`: output `201.data.page.stats` added
+- `organizations.create`: output `201.data.page.videoUrl` added
+- `organizations.create`: output `201.data.page.secondaryColor` added
+- `organizations.create`: output `201.data.page.logoDarkUrl` added
+- `organizations.create`: output `201.data.page.coverFocus` added
+- `organizations.create`: output `201.data.page.coverMobileUrl` added
+- `organizations.create`: output `201.data.page.theme` added
+- `organizations.create`: output `201.data.page.seo` added
+- `organizations.create`: output `201.data.page.guidelines` added
+- `organizations.create`: output `201.data.verification.method` added
+- `organizations.create`: output `201.data.verification.domain` added
+- `organizations.create`: output `201.data.verification.token` added
+- `campaigns.create`: input `body.listed` added (optional)
+- `campaigns.create`: output `201.data.listed` added
+- `campaigns.create`: output `201.data.eligibility.countries` added
+- `campaigns.create`: output `201.data.eligibility.platforms` added
+- `campaigns.create`: output `201.data.eligibility.minFollowers` added
+- `campaigns.create`: output `201.data.eligibility.categories` added
+- `campaigns.create`: output `201.data.eligibility.requireVerifiedAccount` added
+- `campaigns.create`: output `201.data.eligibility.requireApproval` added
+- `campaigns.create`: output `201.data.eligibility.autoApprove` added
+- `campaigns.create`: output `201.data.eligibility.maxActiveCreators` added
+- `campaigns.create`: output `201.data.config(object)` added
+- `campaigns.create`: output `201.data.brief.objective` added
+- `campaigns.create`: output `201.data.brief.messaging` added
+- `campaigns.create`: output `201.data.brief.requiredMentions` added
+- `campaigns.create`: output `201.data.brief.spokenMentions` added
+- `campaigns.create`: output `201.data.brief.hashtags` added
+- `campaigns.create`: output `201.data.brief.prohibitedClaims` added
+- `campaigns.create`: output `201.data.brief.angles` added
+- `campaigns.create`: output `201.data.brief.lengthGuidance` added
+- `campaigns.create`: output `201.data.brief.minSeconds` added
+- `campaigns.create`: output `201.data.brief.maxSeconds` added
+- `campaigns.create`: output `201.data.brief.aspectRatio` added
+- `campaigns.create`: output `201.data.brief.editingRequirements` added
+- `campaigns.create`: output `201.data.brief.platformNotes` added
+- `campaigns.create`: output `201.data.brief.disclosure` added
+- `campaigns.create`: output `201.data.brief.publicationInstructions` added
+- `campaigns.create`: output `201.data.brief.exampleUrls` added
+- `campaigns.create`: output `201.data.presentation.sections` added
+- `campaigns.create`: output `201.data.presentation.language` added
+- `campaigns.create`: output `201.data.presentation.headline` added
+- `campaigns.create`: output `201.data.presentation.summary` added
+- `campaigns.create`: output `201.data.presentation.translations` added
+- `campaigns.create`: output `201.data.presentation.coverUrl` added
+- `campaigns.create`: output `201.data.presentation.gallery` added
+- `campaigns.create`: output `201.data.presentation.liveStats` added
+- `campaigns.create`: output `201.data.presentation.highlights` added
+- `campaigns.create`: output `201.data.presentation.faq` added
+- `campaigns.create`: output `201.data.presentation.questions` added
+- `campaigns.create`: output `201.data.presentation.welcomeMessage` added
+- `campaigns.create`: output `201.data.presentation.perks` added
+- `campaigns.get`: output `200.data.campaign.listed` added
+- `campaigns.get`: output `200.data.campaign.eligibility.countries` added
+- `campaigns.get`: output `200.data.campaign.eligibility.platforms` added
+- `campaigns.get`: output `200.data.campaign.eligibility.minFollowers` added
+- `campaigns.get`: output `200.data.campaign.eligibility.categories` added
+- `campaigns.get`: output `200.data.campaign.eligibility.requireVerifiedAccount` added
+- `campaigns.get`: output `200.data.campaign.eligibility.requireApproval` added
+- `campaigns.get`: output `200.data.campaign.eligibility.autoApprove` added
+- `campaigns.get`: output `200.data.campaign.eligibility.maxActiveCreators` added
+- `campaigns.get`: output `200.data.campaign.config(object)` added
+- `campaigns.get`: output `200.data.campaign.brief.objective` added
+- `campaigns.get`: output `200.data.campaign.brief.messaging` added
+- `campaigns.get`: output `200.data.campaign.brief.requiredMentions` added
+- `campaigns.get`: output `200.data.campaign.brief.spokenMentions` added
+- `campaigns.get`: output `200.data.campaign.brief.hashtags` added
+- `campaigns.get`: output `200.data.campaign.brief.prohibitedClaims` added
+- `campaigns.get`: output `200.data.campaign.brief.angles` added
+- `campaigns.get`: output `200.data.campaign.brief.lengthGuidance` added
+- `campaigns.get`: output `200.data.campaign.brief.minSeconds` added
+- `campaigns.get`: output `200.data.campaign.brief.maxSeconds` added
+- `campaigns.get`: output `200.data.campaign.brief.aspectRatio` added
+- `campaigns.get`: output `200.data.campaign.brief.editingRequirements` added
+- `campaigns.get`: output `200.data.campaign.brief.platformNotes` added
+- `campaigns.get`: output `200.data.campaign.brief.disclosure` added
+- `campaigns.get`: output `200.data.campaign.brief.publicationInstructions` added
+- `campaigns.get`: output `200.data.campaign.brief.exampleUrls` added
+- `campaigns.get`: output `200.data.campaign.presentation.sections` added
+- `campaigns.get`: output `200.data.campaign.presentation.language` added
+- `campaigns.get`: output `200.data.campaign.presentation.headline` added
+- `campaigns.get`: output `200.data.campaign.presentation.summary` added
+- `campaigns.get`: output `200.data.campaign.presentation.translations` added
+- `campaigns.get`: output `200.data.campaign.presentation.coverUrl` added
+- `campaigns.get`: output `200.data.campaign.presentation.gallery` added
+- `campaigns.get`: output `200.data.campaign.presentation.liveStats` added
+- `campaigns.get`: output `200.data.campaign.presentation.highlights` added
+- `campaigns.get`: output `200.data.campaign.presentation.faq` added
+- `campaigns.get`: output `200.data.campaign.presentation.questions` added
+- `campaigns.get`: output `200.data.campaign.presentation.welcomeMessage` added
+- `campaigns.get`: output `200.data.campaign.presentation.perks` added
+- `campaigns.get`: output `200.data.partOf` added
+- `campaigns.update`: input `body.listed` added (optional)
+- `campaigns.update`: output `200.data.listed` added
+- `campaigns.update`: output `200.data.eligibility.countries` added
+- `campaigns.update`: output `200.data.eligibility.platforms` added
+- `campaigns.update`: output `200.data.eligibility.minFollowers` added
+- `campaigns.update`: output `200.data.eligibility.categories` added
+- `campaigns.update`: output `200.data.eligibility.requireVerifiedAccount` added
+- `campaigns.update`: output `200.data.eligibility.requireApproval` added
+- `campaigns.update`: output `200.data.eligibility.autoApprove` added
+- `campaigns.update`: output `200.data.eligibility.maxActiveCreators` added
+- `campaigns.update`: output `200.data.config(object)` added
+- `campaigns.update`: output `200.data.brief.objective` added
+- `campaigns.update`: output `200.data.brief.messaging` added
+- `campaigns.update`: output `200.data.brief.requiredMentions` added
+- `campaigns.update`: output `200.data.brief.spokenMentions` added
+- `campaigns.update`: output `200.data.brief.hashtags` added
+- `campaigns.update`: output `200.data.brief.prohibitedClaims` added
+- `campaigns.update`: output `200.data.brief.angles` added
+- `campaigns.update`: output `200.data.brief.lengthGuidance` added
+- `campaigns.update`: output `200.data.brief.minSeconds` added
+- `campaigns.update`: output `200.data.brief.maxSeconds` added
+- `campaigns.update`: output `200.data.brief.aspectRatio` added
+- `campaigns.update`: output `200.data.brief.editingRequirements` added
+- `campaigns.update`: output `200.data.brief.platformNotes` added
+- `campaigns.update`: output `200.data.brief.disclosure` added
+- `campaigns.update`: output `200.data.brief.publicationInstructions` added
+- `campaigns.update`: output `200.data.brief.exampleUrls` added
+- `campaigns.update`: output `200.data.presentation.sections` added
+- `campaigns.update`: output `200.data.presentation.language` added
+- `campaigns.update`: output `200.data.presentation.headline` added
+- `campaigns.update`: output `200.data.presentation.summary` added
+- `campaigns.update`: output `200.data.presentation.translations` added
+- `campaigns.update`: output `200.data.presentation.coverUrl` added
+- `campaigns.update`: output `200.data.presentation.gallery` added
+- `campaigns.update`: output `200.data.presentation.liveStats` added
+- `campaigns.update`: output `200.data.presentation.highlights` added
+- `campaigns.update`: output `200.data.presentation.faq` added
+- `campaigns.update`: output `200.data.presentation.questions` added
+- `campaigns.update`: output `200.data.presentation.welcomeMessage` added
+- `campaigns.update`: output `200.data.presentation.perks` added
+- `campaigns.diff`: input `body.listed` added (optional)
+- `campaigns.diff`: input `body.listing.headline` added (optional)
+- `campaigns.diff`: input `body.listing.summary` added (optional)
+- `campaigns.diff`: input `body.partial` added (optional)
+- `campaigns.diff`: output `200.data.changes[].from(object){}(string)` added
+- `campaigns.diff`: output `200.data.changes[].from(object){}(number)` added
+- `campaigns.diff`: output `200.data.changes[].from(object){}(boolean)` added
+- `campaigns.diff`: output `200.data.changes[].from(object){}(array)` added
+- `campaigns.diff`: output `200.data.changes[].from(object){}(object)` added
+- `campaigns.diff`: output `200.data.changes[].from(array)[](object){}(string)` added
+- `campaigns.diff`: output `200.data.changes[].from(array)[](object){}(number)` added
+- `campaigns.diff`: output `200.data.changes[].from(array)[](object){}(boolean)` added
+- `campaigns.diff`: output `200.data.changes[].from(array)[](object){}(array)` added
+- `campaigns.diff`: output `200.data.changes[].from(array)[](object){}(object)` added
+- `campaigns.diff`: output `200.data.changes[].to(object){}(string)` added
+- `campaigns.diff`: output `200.data.changes[].to(object){}(number)` added
+- `campaigns.diff`: output `200.data.changes[].to(object){}(boolean)` added
+- `campaigns.diff`: output `200.data.changes[].to(object){}(array)` added
+- `campaigns.diff`: output `200.data.changes[].to(object){}(object)` added
+- `campaigns.diff`: output `200.data.changes[].to(array)[](object){}(string)` added
+- `campaigns.diff`: output `200.data.changes[].to(array)[](object){}(number)` added
+- `campaigns.diff`: output `200.data.changes[].to(array)[](object){}(boolean)` added
+- `campaigns.diff`: output `200.data.changes[].to(array)[](object){}(array)` added
+- `campaigns.diff`: output `200.data.changes[].to(array)[](object){}(object)` added
+- `campaigns.publish`: output `200.data.listed` added
+- `campaigns.publish`: output `200.data.eligibility.countries` added
+- `campaigns.publish`: output `200.data.eligibility.platforms` added
+- `campaigns.publish`: output `200.data.eligibility.minFollowers` added
+- `campaigns.publish`: output `200.data.eligibility.categories` added
+- `campaigns.publish`: output `200.data.eligibility.requireVerifiedAccount` added
+- `campaigns.publish`: output `200.data.eligibility.requireApproval` added
+- `campaigns.publish`: output `200.data.eligibility.autoApprove` added
+- `campaigns.publish`: output `200.data.eligibility.maxActiveCreators` added
+- `campaigns.publish`: output `200.data.config(object)` added
+- `campaigns.publish`: output `200.data.brief.objective` added
+- `campaigns.publish`: output `200.data.brief.messaging` added
+- `campaigns.publish`: output `200.data.brief.requiredMentions` added
+- `campaigns.publish`: output `200.data.brief.spokenMentions` added
+- `campaigns.publish`: output `200.data.brief.hashtags` added
+- `campaigns.publish`: output `200.data.brief.prohibitedClaims` added
+- `campaigns.publish`: output `200.data.brief.angles` added
+- `campaigns.publish`: output `200.data.brief.lengthGuidance` added
+- `campaigns.publish`: output `200.data.brief.minSeconds` added
+- `campaigns.publish`: output `200.data.brief.maxSeconds` added
+- `campaigns.publish`: output `200.data.brief.aspectRatio` added
+- `campaigns.publish`: output `200.data.brief.editingRequirements` added
+- `campaigns.publish`: output `200.data.brief.platformNotes` added
+- `campaigns.publish`: output `200.data.brief.disclosure` added
+- `campaigns.publish`: output `200.data.brief.publicationInstructions` added
+- `campaigns.publish`: output `200.data.brief.exampleUrls` added
+- `campaigns.publish`: output `200.data.presentation.sections` added
+- `campaigns.publish`: output `200.data.presentation.language` added
+- `campaigns.publish`: output `200.data.presentation.headline` added
+- `campaigns.publish`: output `200.data.presentation.summary` added
+- `campaigns.publish`: output `200.data.presentation.translations` added
+- `campaigns.publish`: output `200.data.presentation.coverUrl` added
+- `campaigns.publish`: output `200.data.presentation.gallery` added
+- `campaigns.publish`: output `200.data.presentation.liveStats` added
+- `campaigns.publish`: output `200.data.presentation.highlights` added
+- `campaigns.publish`: output `200.data.presentation.faq` added
+- `campaigns.publish`: output `200.data.presentation.questions` added
+- `campaigns.publish`: output `200.data.presentation.welcomeMessage` added
+- `campaigns.publish`: output `200.data.presentation.perks` added
+- `campaigns.pause`: output `200.data.listed` added
+- `campaigns.pause`: output `200.data.eligibility.countries` added
+- `campaigns.pause`: output `200.data.eligibility.platforms` added
+- `campaigns.pause`: output `200.data.eligibility.minFollowers` added
+- `campaigns.pause`: output `200.data.eligibility.categories` added
+- `campaigns.pause`: output `200.data.eligibility.requireVerifiedAccount` added
+- `campaigns.pause`: output `200.data.eligibility.requireApproval` added
+- `campaigns.pause`: output `200.data.eligibility.autoApprove` added
+- `campaigns.pause`: output `200.data.eligibility.maxActiveCreators` added
+- `campaigns.pause`: output `200.data.config(object)` added
+- `campaigns.pause`: output `200.data.brief.objective` added
+- `campaigns.pause`: output `200.data.brief.messaging` added
+- `campaigns.pause`: output `200.data.brief.requiredMentions` added
+- `campaigns.pause`: output `200.data.brief.spokenMentions` added
+- `campaigns.pause`: output `200.data.brief.hashtags` added
+- `campaigns.pause`: output `200.data.brief.prohibitedClaims` added
+- `campaigns.pause`: output `200.data.brief.angles` added
+- `campaigns.pause`: output `200.data.brief.lengthGuidance` added
+- `campaigns.pause`: output `200.data.brief.minSeconds` added
+- `campaigns.pause`: output `200.data.brief.maxSeconds` added
+- `campaigns.pause`: output `200.data.brief.aspectRatio` added
+- `campaigns.pause`: output `200.data.brief.editingRequirements` added
+- `campaigns.pause`: output `200.data.brief.platformNotes` added
+- `campaigns.pause`: output `200.data.brief.disclosure` added
+- `campaigns.pause`: output `200.data.brief.publicationInstructions` added
+- `campaigns.pause`: output `200.data.brief.exampleUrls` added
+- `campaigns.pause`: output `200.data.presentation.sections` added
+- `campaigns.pause`: output `200.data.presentation.language` added
+- `campaigns.pause`: output `200.data.presentation.headline` added
+- `campaigns.pause`: output `200.data.presentation.summary` added
+- `campaigns.pause`: output `200.data.presentation.translations` added
+- `campaigns.pause`: output `200.data.presentation.coverUrl` added
+- `campaigns.pause`: output `200.data.presentation.gallery` added
+- `campaigns.pause`: output `200.data.presentation.liveStats` added
+- `campaigns.pause`: output `200.data.presentation.highlights` added
+- `campaigns.pause`: output `200.data.presentation.faq` added
+- `campaigns.pause`: output `200.data.presentation.questions` added
+- `campaigns.pause`: output `200.data.presentation.welcomeMessage` added
+- `campaigns.pause`: output `200.data.presentation.perks` added
+- `campaigns.terms.list`: output `200.data[].config(object)` added
+- `campaigns.terms.list`: output `200.data[].changes{}.from(object){}(string)` added
+- `campaigns.terms.list`: output `200.data[].changes{}.from(object){}(number)` added
+- `campaigns.terms.list`: output `200.data[].changes{}.from(object){}(boolean)` added
+- `campaigns.terms.list`: output `200.data[].changes{}.from(object){}(array)` added
+- `campaigns.terms.list`: output `200.data[].changes{}.from(object){}(object)` added
+- `campaigns.terms.list`: output `200.data[].changes{}.from(array)[]{}(string)` added
+- `campaigns.terms.list`: output `200.data[].changes{}.from(array)[]{}(number)` added
+- `campaigns.terms.list`: output `200.data[].changes{}.from(array)[]{}(boolean)` added
+- `campaigns.terms.list`: output `200.data[].changes{}.from(array)[]{}(array)` added
+- `campaigns.terms.list`: output `200.data[].changes{}.from(array)[]{}(object)` added
+- `campaigns.terms.list`: output `200.data[].changes{}.to(object){}(string)` added
+- `campaigns.terms.list`: output `200.data[].changes{}.to(object){}(number)` added
+- `campaigns.terms.list`: output `200.data[].changes{}.to(object){}(boolean)` added
+- `campaigns.terms.list`: output `200.data[].changes{}.to(object){}(array)` added
+- `campaigns.terms.list`: output `200.data[].changes{}.to(object){}(object)` added
+- `campaigns.terms.list`: output `200.data[].changes{}.to(array)[]{}(string)` added
+- `campaigns.terms.list`: output `200.data[].changes{}.to(array)[]{}(number)` added
+- `campaigns.terms.list`: output `200.data[].changes{}.to(array)[]{}(boolean)` added
+- `campaigns.terms.list`: output `200.data[].changes{}.to(array)[]{}(array)` added
+- `campaigns.terms.list`: output `200.data[].changes{}.to(array)[]{}(object)` added
+- `campaigns.terms.update`: output `201.data.config(object)` added
+- `campaigns.terms.update`: output `201.data.changes{}.from(object){}(string)` added
+- `campaigns.terms.update`: output `201.data.changes{}.from(object){}(number)` added
+- `campaigns.terms.update`: output `201.data.changes{}.from(object){}(boolean)` added
+- `campaigns.terms.update`: output `201.data.changes{}.from(object){}(array)` added
+- `campaigns.terms.update`: output `201.data.changes{}.from(object){}(object)` added
+- `campaigns.terms.update`: output `201.data.changes{}.from(array)[]{}(string)` added
+- `campaigns.terms.update`: output `201.data.changes{}.from(array)[]{}(number)` added
+- `campaigns.terms.update`: output `201.data.changes{}.from(array)[]{}(boolean)` added
+- `campaigns.terms.update`: output `201.data.changes{}.from(array)[]{}(array)` added
+- `campaigns.terms.update`: output `201.data.changes{}.from(array)[]{}(object)` added
+- `campaigns.terms.update`: output `201.data.changes{}.to(object){}(string)` added
+- `campaigns.terms.update`: output `201.data.changes{}.to(object){}(number)` added
+- `campaigns.terms.update`: output `201.data.changes{}.to(object){}(boolean)` added
+- `campaigns.terms.update`: output `201.data.changes{}.to(object){}(array)` added
+- `campaigns.terms.update`: output `201.data.changes{}.to(object){}(object)` added
+- `campaigns.terms.update`: output `201.data.changes{}.to(array)[]{}(string)` added
+- `campaigns.terms.update`: output `201.data.changes{}.to(array)[]{}(number)` added
+- `campaigns.terms.update`: output `201.data.changes{}.to(array)[]{}(boolean)` added
+- `campaigns.terms.update`: output `201.data.changes{}.to(array)[]{}(array)` added
+- `campaigns.terms.update`: output `201.data.changes{}.to(array)[]{}(object)` added
+- `campaigns.referral.link`: output `200.data.listed` added
+- `campaigns.referral.link`: output `200.data.eligibility.countries` added
+- `campaigns.referral.link`: output `200.data.eligibility.platforms` added
+- `campaigns.referral.link`: output `200.data.eligibility.minFollowers` added
+- `campaigns.referral.link`: output `200.data.eligibility.categories` added
+- `campaigns.referral.link`: output `200.data.eligibility.requireVerifiedAccount` added
+- `campaigns.referral.link`: output `200.data.eligibility.requireApproval` added
+- `campaigns.referral.link`: output `200.data.eligibility.autoApprove` added
+- `campaigns.referral.link`: output `200.data.eligibility.maxActiveCreators` added
+- `campaigns.referral.link`: output `200.data.config(object)` added
+- `campaigns.referral.link`: output `200.data.brief.objective` added
+- `campaigns.referral.link`: output `200.data.brief.messaging` added
+- `campaigns.referral.link`: output `200.data.brief.requiredMentions` added
+- `campaigns.referral.link`: output `200.data.brief.spokenMentions` added
+- `campaigns.referral.link`: output `200.data.brief.hashtags` added
+- `campaigns.referral.link`: output `200.data.brief.prohibitedClaims` added
+- `campaigns.referral.link`: output `200.data.brief.angles` added
+- `campaigns.referral.link`: output `200.data.brief.lengthGuidance` added
+- `campaigns.referral.link`: output `200.data.brief.minSeconds` added
+- `campaigns.referral.link`: output `200.data.brief.maxSeconds` added
+- `campaigns.referral.link`: output `200.data.brief.aspectRatio` added
+- `campaigns.referral.link`: output `200.data.brief.editingRequirements` added
+- `campaigns.referral.link`: output `200.data.brief.platformNotes` added
+- `campaigns.referral.link`: output `200.data.brief.disclosure` added
+- `campaigns.referral.link`: output `200.data.brief.publicationInstructions` added
+- `campaigns.referral.link`: output `200.data.brief.exampleUrls` added
+- `campaigns.referral.link`: output `200.data.presentation.sections` added
+- `campaigns.referral.link`: output `200.data.presentation.language` added
+- `campaigns.referral.link`: output `200.data.presentation.headline` added
+- `campaigns.referral.link`: output `200.data.presentation.summary` added
+- `campaigns.referral.link`: output `200.data.presentation.translations` added
+- `campaigns.referral.link`: output `200.data.presentation.coverUrl` added
+- `campaigns.referral.link`: output `200.data.presentation.gallery` added
+- `campaigns.referral.link`: output `200.data.presentation.liveStats` added
+- `campaigns.referral.link`: output `200.data.presentation.highlights` added
+- `campaigns.referral.link`: output `200.data.presentation.faq` added
+- `campaigns.referral.link`: output `200.data.presentation.questions` added
+- `campaigns.referral.link`: output `200.data.presentation.welcomeMessage` added
+- `campaigns.referral.link`: output `200.data.presentation.perks` added
+- `campaigns.resume`: output `200.data.listed` added
+- `campaigns.resume`: output `200.data.eligibility.countries` added
+- `campaigns.resume`: output `200.data.eligibility.platforms` added
+- `campaigns.resume`: output `200.data.eligibility.minFollowers` added
+- `campaigns.resume`: output `200.data.eligibility.categories` added
+- `campaigns.resume`: output `200.data.eligibility.requireVerifiedAccount` added
+- `campaigns.resume`: output `200.data.eligibility.requireApproval` added
+- `campaigns.resume`: output `200.data.eligibility.autoApprove` added
+- `campaigns.resume`: output `200.data.eligibility.maxActiveCreators` added
+- `campaigns.resume`: output `200.data.config(object)` added
+- `campaigns.resume`: output `200.data.brief.objective` added
+- `campaigns.resume`: output `200.data.brief.messaging` added
+- `campaigns.resume`: output `200.data.brief.requiredMentions` added
+- `campaigns.resume`: output `200.data.brief.spokenMentions` added
+- `campaigns.resume`: output `200.data.brief.hashtags` added
+- `campaigns.resume`: output `200.data.brief.prohibitedClaims` added
+- `campaigns.resume`: output `200.data.brief.angles` added
+- `campaigns.resume`: output `200.data.brief.lengthGuidance` added
+- `campaigns.resume`: output `200.data.brief.minSeconds` added
+- `campaigns.resume`: output `200.data.brief.maxSeconds` added
+- `campaigns.resume`: output `200.data.brief.aspectRatio` added
+- `campaigns.resume`: output `200.data.brief.editingRequirements` added
+- `campaigns.resume`: output `200.data.brief.platformNotes` added
+- `campaigns.resume`: output `200.data.brief.disclosure` added
+- `campaigns.resume`: output `200.data.brief.publicationInstructions` added
+- `campaigns.resume`: output `200.data.brief.exampleUrls` added
+- `campaigns.resume`: output `200.data.presentation.sections` added
+- `campaigns.resume`: output `200.data.presentation.language` added
+- `campaigns.resume`: output `200.data.presentation.headline` added
+- `campaigns.resume`: output `200.data.presentation.summary` added
+- `campaigns.resume`: output `200.data.presentation.translations` added
+- `campaigns.resume`: output `200.data.presentation.coverUrl` added
+- `campaigns.resume`: output `200.data.presentation.gallery` added
+- `campaigns.resume`: output `200.data.presentation.liveStats` added
+- `campaigns.resume`: output `200.data.presentation.highlights` added
+- `campaigns.resume`: output `200.data.presentation.faq` added
+- `campaigns.resume`: output `200.data.presentation.questions` added
+- `campaigns.resume`: output `200.data.presentation.welcomeMessage` added
+- `campaigns.resume`: output `200.data.presentation.perks` added
+- `campaigns.complete`: output `200.data.listed` added
+- `campaigns.complete`: output `200.data.eligibility.countries` added
+- `campaigns.complete`: output `200.data.eligibility.platforms` added
+- `campaigns.complete`: output `200.data.eligibility.minFollowers` added
+- `campaigns.complete`: output `200.data.eligibility.categories` added
+- `campaigns.complete`: output `200.data.eligibility.requireVerifiedAccount` added
+- `campaigns.complete`: output `200.data.eligibility.requireApproval` added
+- `campaigns.complete`: output `200.data.eligibility.autoApprove` added
+- `campaigns.complete`: output `200.data.eligibility.maxActiveCreators` added
+- `campaigns.complete`: output `200.data.config(object)` added
+- `campaigns.complete`: output `200.data.brief.objective` added
+- `campaigns.complete`: output `200.data.brief.messaging` added
+- `campaigns.complete`: output `200.data.brief.requiredMentions` added
+- `campaigns.complete`: output `200.data.brief.spokenMentions` added
+- `campaigns.complete`: output `200.data.brief.hashtags` added
+- `campaigns.complete`: output `200.data.brief.prohibitedClaims` added
+- `campaigns.complete`: output `200.data.brief.angles` added
+- `campaigns.complete`: output `200.data.brief.lengthGuidance` added
+- `campaigns.complete`: output `200.data.brief.minSeconds` added
+- `campaigns.complete`: output `200.data.brief.maxSeconds` added
+- `campaigns.complete`: output `200.data.brief.aspectRatio` added
+- `campaigns.complete`: output `200.data.brief.editingRequirements` added
+- `campaigns.complete`: output `200.data.brief.platformNotes` added
+- `campaigns.complete`: output `200.data.brief.disclosure` added
+- `campaigns.complete`: output `200.data.brief.publicationInstructions` added
+- `campaigns.complete`: output `200.data.brief.exampleUrls` added
+- `campaigns.complete`: output `200.data.presentation.sections` added
+- `campaigns.complete`: output `200.data.presentation.language` added
+- `campaigns.complete`: output `200.data.presentation.headline` added
+- `campaigns.complete`: output `200.data.presentation.summary` added
+- `campaigns.complete`: output `200.data.presentation.translations` added
+- `campaigns.complete`: output `200.data.presentation.coverUrl` added
+- `campaigns.complete`: output `200.data.presentation.gallery` added
+- `campaigns.complete`: output `200.data.presentation.liveStats` added
+- `campaigns.complete`: output `200.data.presentation.highlights` added
+- `campaigns.complete`: output `200.data.presentation.faq` added
+- `campaigns.complete`: output `200.data.presentation.questions` added
+- `campaigns.complete`: output `200.data.presentation.welcomeMessage` added
+- `campaigns.complete`: output `200.data.presentation.perks` added
+- `campaigns.cancel`: output `200.data.listed` added
+- `campaigns.cancel`: output `200.data.eligibility.countries` added
+- `campaigns.cancel`: output `200.data.eligibility.platforms` added
+- `campaigns.cancel`: output `200.data.eligibility.minFollowers` added
+- `campaigns.cancel`: output `200.data.eligibility.categories` added
+- `campaigns.cancel`: output `200.data.eligibility.requireVerifiedAccount` added
+- `campaigns.cancel`: output `200.data.eligibility.requireApproval` added
+- `campaigns.cancel`: output `200.data.eligibility.autoApprove` added
+- `campaigns.cancel`: output `200.data.eligibility.maxActiveCreators` added
+- `campaigns.cancel`: output `200.data.config(object)` added
+- `campaigns.cancel`: output `200.data.brief.objective` added
+- `campaigns.cancel`: output `200.data.brief.messaging` added
+- `campaigns.cancel`: output `200.data.brief.requiredMentions` added
+- `campaigns.cancel`: output `200.data.brief.spokenMentions` added
+- `campaigns.cancel`: output `200.data.brief.hashtags` added
+- `campaigns.cancel`: output `200.data.brief.prohibitedClaims` added
+- `campaigns.cancel`: output `200.data.brief.angles` added
+- `campaigns.cancel`: output `200.data.brief.lengthGuidance` added
+- `campaigns.cancel`: output `200.data.brief.minSeconds` added
+- `campaigns.cancel`: output `200.data.brief.maxSeconds` added
+- `campaigns.cancel`: output `200.data.brief.aspectRatio` added
+- `campaigns.cancel`: output `200.data.brief.editingRequirements` added
+- `campaigns.cancel`: output `200.data.brief.platformNotes` added
+- `campaigns.cancel`: output `200.data.brief.disclosure` added
+- `campaigns.cancel`: output `200.data.brief.publicationInstructions` added
+- `campaigns.cancel`: output `200.data.brief.exampleUrls` added
+- `campaigns.cancel`: output `200.data.presentation.sections` added
+- `campaigns.cancel`: output `200.data.presentation.language` added
+- `campaigns.cancel`: output `200.data.presentation.headline` added
+- `campaigns.cancel`: output `200.data.presentation.summary` added
+- `campaigns.cancel`: output `200.data.presentation.translations` added
+- `campaigns.cancel`: output `200.data.presentation.coverUrl` added
+- `campaigns.cancel`: output `200.data.presentation.gallery` added
+- `campaigns.cancel`: output `200.data.presentation.liveStats` added
+- `campaigns.cancel`: output `200.data.presentation.highlights` added
+- `campaigns.cancel`: output `200.data.presentation.faq` added
+- `campaigns.cancel`: output `200.data.presentation.questions` added
+- `campaigns.cancel`: output `200.data.presentation.welcomeMessage` added
+- `campaigns.cancel`: output `200.data.presentation.perks` added
+- `campaigns.cancel`: output `200.data.refund.refunds` added
+- `campaigns.clone`: output `201.data.listed` added
+- `campaigns.clone`: output `201.data.eligibility.countries` added
+- `campaigns.clone`: output `201.data.eligibility.platforms` added
+- `campaigns.clone`: output `201.data.eligibility.minFollowers` added
+- `campaigns.clone`: output `201.data.eligibility.categories` added
+- `campaigns.clone`: output `201.data.eligibility.requireVerifiedAccount` added
+- `campaigns.clone`: output `201.data.eligibility.requireApproval` added
+- `campaigns.clone`: output `201.data.eligibility.autoApprove` added
+- `campaigns.clone`: output `201.data.eligibility.maxActiveCreators` added
+- `campaigns.clone`: output `201.data.config(object)` added
+- `campaigns.clone`: output `201.data.brief.objective` added
+- `campaigns.clone`: output `201.data.brief.messaging` added
+- `campaigns.clone`: output `201.data.brief.requiredMentions` added
+- `campaigns.clone`: output `201.data.brief.spokenMentions` added
+- `campaigns.clone`: output `201.data.brief.hashtags` added
+- `campaigns.clone`: output `201.data.brief.prohibitedClaims` added
+- `campaigns.clone`: output `201.data.brief.angles` added
+- `campaigns.clone`: output `201.data.brief.lengthGuidance` added
+- `campaigns.clone`: output `201.data.brief.minSeconds` added
+- `campaigns.clone`: output `201.data.brief.maxSeconds` added
+- `campaigns.clone`: output `201.data.brief.aspectRatio` added
+- `campaigns.clone`: output `201.data.brief.editingRequirements` added
+- `campaigns.clone`: output `201.data.brief.platformNotes` added
+- `campaigns.clone`: output `201.data.brief.disclosure` added
+- `campaigns.clone`: output `201.data.brief.publicationInstructions` added
+- `campaigns.clone`: output `201.data.brief.exampleUrls` added
+- `campaigns.clone`: output `201.data.presentation.sections` added
+- `campaigns.clone`: output `201.data.presentation.language` added
+- `campaigns.clone`: output `201.data.presentation.headline` added
+- `campaigns.clone`: output `201.data.presentation.summary` added
+- `campaigns.clone`: output `201.data.presentation.translations` added
+- `campaigns.clone`: output `201.data.presentation.coverUrl` added
+- `campaigns.clone`: output `201.data.presentation.gallery` added
+- `campaigns.clone`: output `201.data.presentation.liveStats` added
+- `campaigns.clone`: output `201.data.presentation.highlights` added
+- `campaigns.clone`: output `201.data.presentation.faq` added
+- `campaigns.clone`: output `201.data.presentation.questions` added
+- `campaigns.clone`: output `201.data.presentation.welcomeMessage` added
+- `campaigns.clone`: output `201.data.presentation.perks` added
+- `campaigns.archive`: output `200.data.listed` added
+- `campaigns.archive`: output `200.data.eligibility.countries` added
+- `campaigns.archive`: output `200.data.eligibility.platforms` added
+- `campaigns.archive`: output `200.data.eligibility.minFollowers` added
+- `campaigns.archive`: output `200.data.eligibility.categories` added
+- `campaigns.archive`: output `200.data.eligibility.requireVerifiedAccount` added
+- `campaigns.archive`: output `200.data.eligibility.requireApproval` added
+- `campaigns.archive`: output `200.data.eligibility.autoApprove` added
+- `campaigns.archive`: output `200.data.eligibility.maxActiveCreators` added
+- `campaigns.archive`: output `200.data.config(object)` added
+- `campaigns.archive`: output `200.data.brief.objective` added
+- `campaigns.archive`: output `200.data.brief.messaging` added
+- `campaigns.archive`: output `200.data.brief.requiredMentions` added
+- `campaigns.archive`: output `200.data.brief.spokenMentions` added
+- `campaigns.archive`: output `200.data.brief.hashtags` added
+- `campaigns.archive`: output `200.data.brief.prohibitedClaims` added
+- `campaigns.archive`: output `200.data.brief.angles` added
+- `campaigns.archive`: output `200.data.brief.lengthGuidance` added
+- `campaigns.archive`: output `200.data.brief.minSeconds` added
+- `campaigns.archive`: output `200.data.brief.maxSeconds` added
+- `campaigns.archive`: output `200.data.brief.aspectRatio` added
+- `campaigns.archive`: output `200.data.brief.editingRequirements` added
+- `campaigns.archive`: output `200.data.brief.platformNotes` added
+- `campaigns.archive`: output `200.data.brief.disclosure` added
+- `campaigns.archive`: output `200.data.brief.publicationInstructions` added
+- `campaigns.archive`: output `200.data.brief.exampleUrls` added
+- `campaigns.archive`: output `200.data.presentation.sections` added
+- `campaigns.archive`: output `200.data.presentation.language` added
+- `campaigns.archive`: output `200.data.presentation.headline` added
+- `campaigns.archive`: output `200.data.presentation.summary` added
+- `campaigns.archive`: output `200.data.presentation.translations` added
+- `campaigns.archive`: output `200.data.presentation.coverUrl` added
+- `campaigns.archive`: output `200.data.presentation.gallery` added
+- `campaigns.archive`: output `200.data.presentation.liveStats` added
+- `campaigns.archive`: output `200.data.presentation.highlights` added
+- `campaigns.archive`: output `200.data.presentation.faq` added
+- `campaigns.archive`: output `200.data.presentation.questions` added
+- `campaigns.archive`: output `200.data.presentation.welcomeMessage` added
+- `campaigns.archive`: output `200.data.presentation.perks` added
+- `campaigns.listing.get`: output `200.data.headline` added
+- `campaigns.listing.get`: output `200.data.summary` added
+- `campaigns.listing.update`: input `body.headline` added (optional)
+- `campaigns.listing.update`: input `body.summary` added (optional)
+- `campaigns.listing.update`: output `200.data.headline` added
+- `campaigns.listing.update`: output `200.data.summary` added
+- `participations.list`: output `200.data[].participation.compensationOverride{}(string)` added
+- `participations.list`: output `200.data[].participation.compensationOverride{}(number)` added
+- `participations.list`: output `200.data[].participation.compensationOverride{}(boolean)` added
+- `participations.list`: output `200.data[].participation.compensationOverride{}(array)` added
+- `participations.list`: output `200.data[].participation.compensationOverride{}(object)` added
+- `participations.approve`: output `200.data.compensationOverride{}(string)` added
+- `participations.approve`: output `200.data.compensationOverride{}(number)` added
+- `participations.approve`: output `200.data.compensationOverride{}(boolean)` added
+- `participations.approve`: output `200.data.compensationOverride{}(array)` added
+- `participations.approve`: output `200.data.compensationOverride{}(object)` added
+- `participations.reject`: output `200.data.compensationOverride{}(string)` added
+- `participations.reject`: output `200.data.compensationOverride{}(number)` added
+- `participations.reject`: output `200.data.compensationOverride{}(boolean)` added
+- `participations.reject`: output `200.data.compensationOverride{}(array)` added
+- `participations.reject`: output `200.data.compensationOverride{}(object)` added
+- `participations.suspend`: output `200.data.compensationOverride{}(string)` added
+- `participations.suspend`: output `200.data.compensationOverride{}(number)` added
+- `participations.suspend`: output `200.data.compensationOverride{}(boolean)` added
+- `participations.suspend`: output `200.data.compensationOverride{}(array)` added
+- `participations.suspend`: output `200.data.compensationOverride{}(object)` added
+- `participations.reinstate`: output `200.data.compensationOverride{}(string)` added
+- `participations.reinstate`: output `200.data.compensationOverride{}(number)` added
+- `participations.reinstate`: output `200.data.compensationOverride{}(boolean)` added
+- `participations.reinstate`: output `200.data.compensationOverride{}(array)` added
+- `participations.reinstate`: output `200.data.compensationOverride{}(object)` added
+- `participations.complete`: output `200.data.compensationOverride{}(string)` added
+- `participations.complete`: output `200.data.compensationOverride{}(number)` added
+- `participations.complete`: output `200.data.compensationOverride{}(boolean)` added
+- `participations.complete`: output `200.data.compensationOverride{}(array)` added
+- `participations.complete`: output `200.data.compensationOverride{}(object)` added
+- `participations.shortlist.set`: output `200.data.compensationOverride{}(string)` added
+- `participations.shortlist.set`: output `200.data.compensationOverride{}(number)` added
+- `participations.shortlist.set`: output `200.data.compensationOverride{}(boolean)` added
+- `participations.shortlist.set`: output `200.data.compensationOverride{}(array)` added
+- `participations.shortlist.set`: output `200.data.compensationOverride{}(object)` added
+- `participations.tags.set`: output `200.data.compensationOverride{}(string)` added
+- `participations.tags.set`: output `200.data.compensationOverride{}(number)` added
+- `participations.tags.set`: output `200.data.compensationOverride{}(boolean)` added
+- `participations.tags.set`: output `200.data.compensationOverride{}(array)` added
+- `participations.tags.set`: output `200.data.compensationOverride{}(object)` added
+- `participations.terms.set`: output `200.data.compensationOverride{}(string)` added
+- `participations.terms.set`: output `200.data.compensationOverride{}(number)` added
+- `participations.terms.set`: output `200.data.compensationOverride{}(boolean)` added
+- `participations.terms.set`: output `200.data.compensationOverride{}(array)` added
+- `participations.terms.set`: output `200.data.compensationOverride{}(object)` added
+- `rate_cards.list`: output `200.data[].terms{}(string)` added
+- `rate_cards.list`: output `200.data[].terms{}(number)` added
+- `rate_cards.list`: output `200.data[].terms{}(boolean)` added
+- `rate_cards.list`: output `200.data[].terms{}(array)` added
+- `rate_cards.list`: output `200.data[].terms{}(object)` added
+- `rate_cards.save`: output `200.data[].terms{}(string)` added
+- `rate_cards.save`: output `200.data[].terms{}(number)` added
+- `rate_cards.save`: output `200.data[].terms{}(boolean)` added
+- `rate_cards.save`: output `200.data[].terms{}(array)` added
+- `rate_cards.save`: output `200.data[].terms{}(object)` added
+- `rate_cards.delete`: output `200.data[].terms{}(string)` added
+- `rate_cards.delete`: output `200.data[].terms{}(number)` added
+- `rate_cards.delete`: output `200.data[].terms{}(boolean)` added
+- `rate_cards.delete`: output `200.data[].terms{}(array)` added
+- `rate_cards.delete`: output `200.data[].terms{}(object)` added
+- `campaigns.refund`: output `200.data.refunds` added
+- `reports.settings.get`: output `200.data.exportBigquery` added
+- `reports.schedule.set`: output `200.data.exportBigquery` added
+- `reports.digest.set`: output `200.data.exportBigquery` added
+- `exports.create`: input `body.destination` gained value(s): bigquery
+- `exports.create`: output `201.data.loaded` added
+- `exports.bucket.set`: output `200.data.exportBigquery` added
+- `exports.bucket.remove`: output `200.data.exportBigquery` added
+- `sandbox.join`: output `200.data.compensationOverride{}(string)` added
+- `sandbox.join`: output `200.data.compensationOverride{}(number)` added
+- `sandbox.join`: output `200.data.compensationOverride{}(boolean)` added
+- `sandbox.join`: output `200.data.compensationOverride{}(array)` added
+- `sandbox.join`: output `200.data.compensationOverride{}(object)` added
+- `marketplace.campaigns.search`: output `200.data[].headline(clipping).referral.publicPage` added
+- `marketplace.recommendations.list`: output `200.data[].headline(clipping).referral.publicPage` added
+- `favorites.list`: output `200.data.campaigns[].headline(clipping).referral.publicPage` added
+- `creator.campaigns.list`: output `200.data[].participation.compensationOverride(string)` added
+- `creator.campaigns.list`: output `200.data[].participation.compensationOverride(number)` added
+- `creator.campaigns.list`: output `200.data[].participation.compensationOverride(boolean)` added
+- `creator.campaigns.list`: output `200.data[].participation.compensationOverride(array)` added
+- `creator.campaigns.list`: output `200.data[].participation.compensationOverride(object)` added
+- `creator.campaigns.list`: output `200.data[].campaign.headline(clipping).referral.publicPage` added
+- `creator.campaigns.get`: output `200.data.headline(clipping).referral.publicPage` added
+- `creator.campaigns.get`: output `200.data.upcomingTerms.changes{}.from(string)` added
+- `creator.campaigns.get`: output `200.data.upcomingTerms.changes{}.from(number)` added
+- `creator.campaigns.get`: output `200.data.upcomingTerms.changes{}.from(boolean)` added
+- `creator.campaigns.get`: output `200.data.upcomingTerms.changes{}.from(array)` added
+- `creator.campaigns.get`: output `200.data.upcomingTerms.changes{}.from(object)` added
+- `creator.campaigns.get`: output `200.data.upcomingTerms.changes{}.to(string)` added
+- `creator.campaigns.get`: output `200.data.upcomingTerms.changes{}.to(number)` added
+- `creator.campaigns.get`: output `200.data.upcomingTerms.changes{}.to(boolean)` added
+- `creator.campaigns.get`: output `200.data.upcomingTerms.changes{}.to(array)` added
+- `creator.campaigns.get`: output `200.data.upcomingTerms.changes{}.to(object)` added
+- `creator.campaigns.get`: output `200.data.presentation.headline` added
+- `creator.campaigns.get`: output `200.data.presentation.summary` added
+- `creator.campaigns.get`: output `200.data.listed` added
+- `creator.campaigns.get`: output `200.data.participation.compensationOverride(string)` added
+- `creator.campaigns.get`: output `200.data.participation.compensationOverride(number)` added
+- `creator.campaigns.get`: output `200.data.participation.compensationOverride(boolean)` added
+- `creator.campaigns.get`: output `200.data.participation.compensationOverride(array)` added
+- `creator.campaigns.get`: output `200.data.participation.compensationOverride(object)` added
+- `creator.campaigns.join`: output `200.data.compensationOverride(string)` added
+- `creator.campaigns.join`: output `200.data.compensationOverride(number)` added
+- `creator.campaigns.join`: output `200.data.compensationOverride(boolean)` added
+- `creator.campaigns.join`: output `200.data.compensationOverride(array)` added
+- `creator.campaigns.join`: output `200.data.compensationOverride(object)` added
+- `creator.participations.withdraw`: output `200.data.compensationOverride(string)` added
+- `creator.participations.withdraw`: output `200.data.compensationOverride(number)` added
+- `creator.participations.withdraw`: output `200.data.compensationOverride(boolean)` added
+- `creator.participations.withdraw`: output `200.data.compensationOverride(array)` added
+- `creator.participations.withdraw`: output `200.data.compensationOverride(object)` added
+- `creator.invitations.get`: output `200.data.compensation(clipping).referral.publicPage` added
+- `creator.invitations.accept`: output `200.data.compensationOverride(string)` added
+- `creator.invitations.accept`: output `200.data.compensationOverride(number)` added
+- `creator.invitations.accept`: output `200.data.compensationOverride(boolean)` added
+- `creator.invitations.accept`: output `200.data.compensationOverride(array)` added
+- `creator.invitations.accept`: output `200.data.compensationOverride(object)` added
+- `public.campaigns.list`: output `200.data[].headline(clipping).referral.publicPage` added
+- `public.campaigns.get`: output `200.data.headline(clipping).referral.publicPage` added
+- `public.campaigns.get`: output `200.data.upcomingTerms.changes{}.from(string)` added
+- `public.campaigns.get`: output `200.data.upcomingTerms.changes{}.from(number)` added
+- `public.campaigns.get`: output `200.data.upcomingTerms.changes{}.from(boolean)` added
+- `public.campaigns.get`: output `200.data.upcomingTerms.changes{}.from(array)` added
+- `public.campaigns.get`: output `200.data.upcomingTerms.changes{}.from(object)` added
+- `public.campaigns.get`: output `200.data.upcomingTerms.changes{}.to(string)` added
+- `public.campaigns.get`: output `200.data.upcomingTerms.changes{}.to(number)` added
+- `public.campaigns.get`: output `200.data.upcomingTerms.changes{}.to(boolean)` added
+- `public.campaigns.get`: output `200.data.upcomingTerms.changes{}.to(array)` added
+- `public.campaigns.get`: output `200.data.upcomingTerms.changes{}.to(object)` added
+- `public.campaigns.get`: output `200.data.presentation.headline` added
+- `public.campaigns.get`: output `200.data.presentation.summary` added
+- `public.campaigns.get`: output `200.data.listed` added
+- `public.companies.get`: output `200.data.featuredCampaign.headline(clipping).referral.publicPage` added
+- `public.companies.get`: output `200.data.featuredCampaigns[].headline(clipping).referral.publicPage` added
+- `public.companies.get`: output `200.data.campaigns.items[].headline(clipping).referral.publicPage` added
+
+### Changed
+
+- `rate_cards.save`: input `body.terms{}` now accepts null
+- `social_accounts.remove`: summary or description reworded
+
 ## 2026-12-14.2 (breaking)
 
 41 operation(s) added, 0 removed, 110 changed.
